@@ -262,3 +262,93 @@ nav.tabs button[aria-current='page'] {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 2px;
+}
+button.chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+button.chip.on,
+button.seg.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.seg-group {
+  display: flex;
+  gap: 6px;
+}
+.seg-group button.seg {
+  flex: 1;
+  min-height: 40px;
+  padding: 6px;
+}
+.type-triggers {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.type-triggers:last-child {
+  border-bottom: none;
+}
+.type-triggers .type-name {
+  font-weight: 650;
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 0;
+  color: var(--text);
+}
+.ok {
+  color: var(--accent);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.check input[type='checkbox'],
+.check input[type='radio'] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.item-summary {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.preview {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+ol.projection {
+  margin: 0;
+  padding-left: 1.6em;
+}
+ol.projection li {
+  padding: 3px 0;
+}
+.highlight {
+  font-weight: 700;
+  color: var(--accent);
+}
+.plan-row .stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+.inline-form {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}

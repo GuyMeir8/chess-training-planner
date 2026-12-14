@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { RAPID } from '../core/types'
 import type { Session, TrainingType } from '../core/types'
 import { db } from '../db/db'
-import { completeSession, getOrCreateTodaySession, replaceTodayPick, skipSession } from '../db/repo'
+import { getOrCreateTodaySession, replaceTodayPick, skipSession } from '../db/repo'
+import { RapidDone, TrainingDone } from './DoneScreens'
 import { BlockList } from './editors'
 
 type Mode = 'view' | 'done' | 'other'
@@ -14,6 +15,7 @@ export function TodayScreen() {
   const [finished, setFinished] = useState<null | 'done' | 'skipped'>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [rapidDone, setRapidDone] = useState(false)
 
   useEffect(() => {
     if (finished) return
@@ -48,6 +50,16 @@ export function TodayScreen() {
 
   if (!session || !types || !frame) return <p className="muted">Loading…</p>
 
+  const finish = (how: 'done' | 'skipped') => {
+    setRapidDone(false)
+    setSessionId(null)
+    setFinished(how)
+  }
+
+  if (rapidDone && session.kind === 'rapid') {
+    return <RapidDone session={session} types={types} onBack={() => setRapidDone(false)} onDone={() => finish('done')} />
+  }
+
   return (
     <>
       <h1>Today</h1>
@@ -66,9 +78,10 @@ export function TodayScreen() {
       <Actions
         session={session}
         types={types}
-        onFinished={(how) => {
-          setSessionId(null)
-          setFinished(how)
+        onFinished={finish}
+        onRapidDone={() => {
+          setRapidDone(true)
+          window.scrollTo(0, 0)
         }}
       />
 
@@ -118,9 +131,18 @@ function PickCard({ session, types }: { session: Session; types: TrainingType[] 
   )
 }
 
-function Actions({ session, types, onFinished }: { session: Session; types: TrainingType[]; onFinished: (how: 'done' | 'skipped') => void }) {
+function Actions({
+  session,
+  types,
+  onFinished,
+  onRapidDone,
+}: {
+  session: Session
+  types: TrainingType[]
+  onFinished: (how: 'done' | 'skipped') => void
+  onRapidDone: () => void
+}) {
   const [mode, setMode] = useState<Mode>('view')
-  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
   const run = async (fn: () => Promise<void>, after?: () => void) => {
@@ -133,22 +155,8 @@ function Actions({ session, types, onFinished }: { session: Session; types: Trai
     }
   }
 
-  if (mode === 'done') {
-    return (
-      <div className="card">
-        <div className="field">
-          <label htmlFor="note">What I did / how it went (optional)</label>
-          <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} />
-        </div>
-        {session.kind === 'rapid' && <p className="small muted">The Rapid feedback form arrives in Phase 3. For now Done just records the session.</p>}
-        <div className="actions">
-          <button onClick={() => setMode('view')}>Back</button>
-          <button className="primary" disabled={busy} onClick={() => run(() => completeSession(db, session.id, note), () => onFinished('done'))}>
-            Save as done
-          </button>
-        </div>
-      </div>
-    )
+  if (mode === 'done' && session.kind !== 'rapid') {
+    return <TrainingDone session={session} types={types} onBack={() => setMode('view')} onDone={() => onFinished('done')} />
   }
 
   if (mode === 'other') {
@@ -178,7 +186,7 @@ function Actions({ session, types, onFinished }: { session: Session; types: Trai
 
   return (
     <div className="actions" style={{ marginBottom: 12 }}>
-      <button className="primary wide" onClick={() => setMode('done')}>
+      <button className="primary wide" onClick={() => (session.kind === 'rapid' ? onRapidDone() : setMode('done'))}>
         Done
       </button>
       <button disabled={busy} onClick={() => run(() => skipSession(db, session.id), () => onFinished('skipped'))}>

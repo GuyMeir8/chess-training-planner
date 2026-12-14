@@ -304,3 +304,16 @@ Keep each phase runnable before moving on. Training types that include games (e.
 - A **"last X days / sessions" review view**. I'll specify it after using the app for a while. Every completed session is stored with its type and date, so it can be added later.
 - A Lichess game source for §3.6.
 - Cloud sync, accounts, iOS.
+
+## 12. Decisions made during the build
+Clarifications where the spec was silent. None of them changes a rule in §4–§5.
+
+- **Weight 0 is never scheduled**, even with threshold 0, because its target share would be 0 (Phase 1).
+- **Temporary weights** apply up to and including their end date. If two overlap, the most recently started wins. Setting a new one ends the active one for that type that day (Phases 1 and 3).
+- **A queued Deep Analysis displaces the frozen pick**, which is not recorded and is picked again afterwards (Phase 1).
+- **The next pick is made only when Today asks for it** ("Show next session" or reopening the app), so it isn't frozen early (Phase 2).
+- **Rapid feedback is dated the day the session is marked done** (Phase 3).
+- **Starting point "due now"** is stored as "last done = ideal interval sessions ago", computed when the type is saved, and grows by 1 each session after that. "Due in N" is stored as interval − N. If the new type is below the threshold, "due now" and "due in N" store nothing; it is due as soon as it's included (Phase 3).
+- **Restoring a type** doesn't require a new starting weight, because its old feedback may still count (Phase 3).
+- **"Last done" edits** store the old value for the history log (`LastDoneOverride.oldValue`) (Phase 3).
+- **The projection** starts with the pick frozen on Today, if there is one (Phase 3).

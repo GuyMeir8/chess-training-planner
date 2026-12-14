@@ -1,22 +1,30 @@
-// Settings, Phase 2 part: training types, Rapid, Deep Analysis, session frame and notes.
+// Settings so far: training types, Rapid, Deep Analysis, session frame and notes.
 // The other settings (§6) come in Phase 7.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import type { Block, TrainingType } from '../core/types'
 import { db } from '../db/db'
-import { addType, deleteUnusedType, moveType, setArchived, updateType, usedTypeIds } from '../db/repo'
+import { deleteUnusedType, moveType, setArchived, updateType, usedTypeIds } from '../db/repo'
 import type { TypeDraft } from '../db/repo'
 import { totalMinutes } from '../lib/blocks'
+import { AddTypeScreen } from './AddTypeScreen'
 import { BlocksEditor, TextListEditor } from './editors'
+import { WeightControls } from './WeightControls'
 
-type Editing = null | { kind: 'type'; id?: string } | { kind: 'rapid' } | { kind: 'deepAnalysis' } | { kind: 'frame' }
+type Editing =
+  | null
+  | { kind: 'type'; id: string }
+  | { kind: 'add' }
+  | { kind: 'restore'; id: string }
+  | { kind: 'rapid' }
+  | { kind: 'deepAnalysis' }
+  | { kind: 'frame' }
 
 export function SettingsScreen() {
   const [editing, setEditing] = useState<Editing>(null)
   const types = useLiveQuery(() => db.trainingTypes.orderBy('order').toArray(), [])
   // Re-read whenever sessions or types change, so the Delete button stays correct.
   const used = useLiveQuery(() => usedTypeIds(db), [])
-  const settings = useLiveQuery(() => db.getConfig('settings'), [])
   // Each screen change starts at the top of the page.
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -27,7 +35,12 @@ export function SettingsScreen() {
 
   if (editing?.kind === 'type') {
     const existing = types.find((t) => t.id === editing.id)
-    return <TypeEditor existing={existing} defaultBaseWeight={settings?.defaultBaseWeight ?? 0} onClose={close} />
+    if (existing) return <TypeEditor existing={existing} onClose={close} />
+  }
+  if (editing?.kind === 'add') return <AddTypeScreen onClose={close} />
+  if (editing?.kind === 'restore') {
+    const existing = types.find((t) => t.id === editing.id)
+    if (existing) return <AddTypeScreen existing={existing} onClose={close} />
   }
   if (editing?.kind === 'rapid' || editing?.kind === 'deepAnalysis') return <BuiltInEditor which={editing.kind} onClose={close} />
   if (editing?.kind === 'frame') return <FrameEditor onClose={close} />
@@ -66,7 +79,7 @@ export function SettingsScreen() {
         ))}
         {active.length === 0 && <p className="muted">No active types. Every session will be Rapid.</p>}
       </div>
-      <button className="primary" onClick={() => setEditing({ kind: 'type' })}>
+      <button className="primary" onClick={() => setEditing({ kind: 'add' })}>
         + Add type
       </button>
 
@@ -83,7 +96,7 @@ export function SettingsScreen() {
                     Delete
                   </button>
                 )}
-                <button onClick={() => setArchived(db, t.id, false)}>Restore</button>
+                <button onClick={() => setEditing({ kind: 'restore', id: t.id })}>Restore</button>
               </div>
             ))}
           </div>
@@ -109,12 +122,14 @@ export function SettingsScreen() {
   )
 }
 
-function TypeEditor({ existing, defaultBaseWeight, onClose }: { existing?: TrainingType; defaultBaseWeight: number; onClose: () => void }) {
-  const [draft, setDraft] = useState<TypeDraft>(
-    existing
-      ? { name: existing.name, blocks: existing.blocks, triggers: existing.triggers, description: existing.description, baseWeight: existing.baseWeight }
-      : { name: '', blocks: [{ minutes: 55, activity: '' }], triggers: [''], description: '', baseWeight: defaultBaseWeight },
-  )
+function TypeEditor({ existing, onClose }: { existing: TrainingType; onClose: () => void }) {
+  const [draft, setDraft] = useState<TypeDraft>({
+    name: existing.name,
+    blocks: existing.blocks,
+    triggers: existing.triggers,
+    description: existing.description,
+    baseWeight: existing.baseWeight,
+  })
   const [baseText, setBaseText] = useState(String(draft.baseWeight))
   const [error, setError] = useState<string | null>(null)
   const set = (patch: Partial<TypeDraft>) => setDraft({ ...draft, ...patch })
@@ -124,13 +139,11 @@ function TypeEditor({ existing, defaultBaseWeight, onClose }: { existing?: Train
     if (!draft.name.trim()) return setError('Give the type a name.')
     if (baseText.trim() === '' || !Number.isFinite(base)) return setError('Base weight must be a number.')
     const final = { ...draft, baseWeight: base }
-    if (existing) await updateType(db, existing.id, final)
-    else await addType(db, final)
+    await updateType(db, existing.id, final)
     onClose()
   }
 
   const archive = async () => {
-    if (!existing) return
     if (!window.confirm(`Archive "${existing.name}"? It stops being scheduled. Its history is kept and you can restore it.`)) return
     await setArchived(db, existing.id, true)
     onClose()
@@ -138,8 +151,7 @@ function TypeEditor({ existing, defaultBaseWeight, onClose }: { existing?: Train
 
   return (
     <>
-      <h1>{existing ? `Edit ${existing.name}` : 'Add type'}</h1>
-      {!existing && <p className="small muted">The full Add type screen, with starting point and live projection, comes in Phase 3.</p>}
+      <h1>Edit {existing.name}</h1>
       <div className="card">
         <div className="field">
           <label htmlFor="name">Name</label>
@@ -160,7 +172,7 @@ function TypeEditor({ existing, defaultBaseWeight, onClose }: { existing?: Train
         <div className="field">
           <label htmlFor="base">Base weight</label>
           <input id="base" className="num" inputMode="decimal" value={baseText} onChange={(e) => setBaseText(e.target.value)} />
-          <div className="small muted">Permanent, never decays. Scheduled only if the total weight is at least the threshold (1).</div>
+          <div className="small muted">Permanent, never decays. Scheduled only if the total weight is at least the threshold.</div>
         </div>
         {error && <p className="error">{error}</p>}
         <div className="actions">
@@ -168,12 +180,16 @@ function TypeEditor({ existing, defaultBaseWeight, onClose }: { existing?: Train
           <button className="primary" onClick={save}>
             Save
           </button>
-          {existing && (
-            <button className="danger wide" onClick={archive}>
-              Archive
-            </button>
-          )}
+          <button className="danger wide" onClick={archive}>
+            Archive
+          </button>
         </div>
+      </div>
+
+      <h2>Weight</h2>
+      <div className="card">
+        <WeightControls typeId={existing.id} showBase={false} />
+        <p className="small muted">Change the base weight with the field above.</p>
       </div>
     </>
   )

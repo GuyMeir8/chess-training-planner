@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
+import { PlanScreen } from './ui/PlanScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { TodayScreen } from './ui/TodayScreen'
 
-type Tab = 'today' | 'settings'
+type Tab = 'today' | 'plan' | 'settings'
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -23,11 +24,15 @@ export default function App() {
         {error && <p className="error">Could not open local storage: {error}</p>}
         {!ready && !error && <p className="muted">Loading…</p>}
         {ready && tab === 'today' && <TodayScreen />}
+        {ready && tab === 'plan' && <PlanScreen />}
         {ready && tab === 'settings' && <SettingsScreen />}
       </main>
       <nav className="tabs">
         <button aria-current={tab === 'today' ? 'page' : undefined} onClick={() => setTab('today')}>
           Today
+        </button>
+        <button aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => setTab('plan')}>
+          Plan
         </button>
         <button aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>
           Settings
