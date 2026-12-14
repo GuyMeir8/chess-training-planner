@@ -109,7 +109,7 @@ export async function updateType(db: PlannerDb, id: string, draft: TypeDraft, no
         newValue: clean.baseWeight,
       })
     }
-    await db.trainingTypes.update(id, clean)
+    await db.trainingTypes.put({ ...existing, ...clean })
   })
 }
 

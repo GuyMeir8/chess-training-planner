@@ -1,9 +1,38 @@
-// Placeholder screen. The real UI starts in Phase 2 (SPEC.md §10).
+import { useEffect, useState } from 'react'
+import { db } from './db/db'
+import { ensureSeeded } from './db/seed'
+import { SettingsScreen } from './ui/SettingsScreen'
+import { TodayScreen } from './ui/TodayScreen'
+
+type Tab = 'today' | 'settings'
+
 export default function App() {
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [tab, setTab] = useState<Tab>('today')
+
+  useEffect(() => {
+    ensureSeeded(db)
+      .then(() => setReady(true))
+      .catch((e: unknown) => setError(String(e)))
+  }, [])
+
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: 16 }}>
-      <h1>Chess Training Planner</h1>
-      <p>Phase 1: core scheduling logic only. Run <code>npm test</code> to check it.</p>
-    </main>
+    <>
+      <main>
+        {error && <p className="error">Could not open local storage: {error}</p>}
+        {!ready && !error && <p className="muted">Loading…</p>}
+        {ready && tab === 'today' && <TodayScreen />}
+        {ready && tab === 'settings' && <SettingsScreen />}
+      </main>
+      <nav className="tabs">
+        <button aria-current={tab === 'today' ? 'page' : undefined} onClick={() => setTab('today')}>
+          Today
+        </button>
+        <button aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>
+          Settings
+        </button>
+      </nav>
+    </>
   )
 }
