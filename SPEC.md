@@ -317,3 +317,5 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **Restoring a type** doesn't require a new starting weight, because its old feedback may still count (Phase 3).
 - **"Last done" edits** store the old value for the history log (`LastDoneOverride.oldValue`) (Phase 3).
 - **The projection** starts with the pick frozen on Today, if there is one (Phase 3).
+- **"Do something else"** counts for the type you chose, not the original pick. The no-repeat rule only limits the scheduler, so you can choose the same type by hand two sessions in a row, for example to finish a chapter (after Phase 3).
+- **Undo skip**: right after a skip, "Undo skip" makes the same session today's pick again. It's offered only until the next pick is made (after Phase 3).

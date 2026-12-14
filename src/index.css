@@ -143,6 +143,7 @@ button.primary {
 }
 button.danger {
   color: var(--danger);
+  border-color: var(--danger);
 }
 button.icon {
   padding: 6px 10px;

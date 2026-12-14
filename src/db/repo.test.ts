@@ -13,6 +13,7 @@ import {
   replaceTodayPick,
   setArchived,
   skipSession,
+  undoSkip,
   updateType,
 } from './repo'
 import { ensureSeeded } from './seed'
@@ -107,6 +108,40 @@ describe('Today (§5.4)', () => {
     await replaceTodayPick(db, s1.id, tactics.id)
     await completeSession(db, s1.id, undefined, day(1))
     expect(await db.sessions.get(s1.id)).toMatchObject({ kind: 'training', trainingTypeId: tactics.id, wasOverride: true, status: 'done' })
+  })
+})
+
+describe('undo skip and repeated manual choices', () => {
+  it('undo skip makes the same session today\'s pick again', async () => {
+    const s1 = await getOrCreateTodaySession(db, day(1))
+    await skipSession(db, s1.id, day(1))
+    await undoSkip(db, s1.id)
+    const restored = (await db.sessions.get(s1.id))!
+    expect(restored.status).toBe('pending')
+    expect(restored.completedAt).toBeUndefined()
+    const again = await getOrCreateTodaySession(db, day(1))
+    expect(again.id).toBe(s1.id)
+  })
+
+  it('undo skip is refused once a newer pick exists', async () => {
+    const s1 = await getOrCreateTodaySession(db, day(1))
+    await skipSession(db, s1.id, day(1))
+    await getOrCreateTodaySession(db, day(2))
+    await expect(undoSkip(db, s1.id)).rejects.toThrow()
+  })
+
+  it('the same type can be chosen by hand two sessions in a row, and both count for it', async () => {
+    const tactics = await byName('Tactics')
+    const positional = await byName('Positional')
+    await updateType(db, tactics.id, { ...tactics, baseWeight: 3 })
+    await updateType(db, positional.id, { ...positional, baseWeight: 1 })
+    for (const d of [1, 2]) {
+      const s = await getOrCreateTodaySession(db, day(d))
+      await replaceTodayPick(db, s.id, positional.id)
+      await completeSession(db, s.id, undefined, day(d))
+    }
+    const done = (await db.sessions.toArray()).filter((s) => s.status === 'done')
+    expect(done.map((s) => s.trainingTypeId)).toEqual([positional.id, positional.id])
   })
 })
 

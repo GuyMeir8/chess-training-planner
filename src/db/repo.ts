@@ -70,7 +70,21 @@ export async function skipSession(db: PlannerDb, id: string, now = new Date()): 
   await db.sessions.update(id, { status: 'skipped', completedAt: isoNow(now) })
 }
 
-/** "Do something else": replace the frozen pick with any type or Rapid. Counts like any other session. */
+/**
+ * Undo a skip: the skipped session becomes today's frozen pick again. Only allowed
+ * while no newer pick has been made, so the queue is never out of order.
+ */
+export async function undoSkip(db: PlannerDb, id: string): Promise<void> {
+  await db.transaction('rw', db.sessions, async () => {
+    const s = await db.sessions.get(id)
+    if (!s || s.status !== 'skipped') throw new Error('That session is not skipped')
+    const open = await db.sessions.where('status').anyOf('pending', 'queued').count()
+    if (open > 0) throw new Error('A newer session has already been picked')
+    await db.sessions.update(id, { status: 'pending', completedAt: undefined })
+  })
+}
+
+/** "Do something else": replace the frozen pick with any type or Rapid. When done, it counts for the new choice. */
 export async function replaceTodayPick(db: PlannerDb, id: string, target: ScheduleTarget): Promise<void> {
   await db.sessions.update(id, { ...targetFields(target), wasOverride: true })
 }

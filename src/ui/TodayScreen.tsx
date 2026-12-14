@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { RAPID } from '../core/types'
 import type { Session, TrainingType } from '../core/types'
 import { db } from '../db/db'
-import { getOrCreateTodaySession, replaceTodayPick, skipSession } from '../db/repo'
+import { getOrCreateTodaySession, replaceTodayPick, skipSession, undoSkip } from '../db/repo'
 import { RapidDone, TrainingDone } from './DoneScreens'
 import { BlockList } from './editors'
 
@@ -12,7 +12,7 @@ type Mode = 'view' | 'done' | 'other'
 
 export function TodayScreen() {
   // After Done or Skip, the next pick waits until asked for, so it is not frozen too early.
-  const [finished, setFinished] = useState<null | 'done' | 'skipped'>(null)
+  const [finished, setFinished] = useState<null | { how: 'done' | 'skipped'; id: string }>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [rapidDone, setRapidDone] = useState(false)
@@ -39,10 +39,23 @@ export function TodayScreen() {
       <>
         <h1>Today</h1>
         <div className="card">
-          <p>{finished === 'done' ? 'Session recorded. Well done.' : 'Skipped. It does not count as a session.'}</p>
-          <button className="primary" onClick={() => setFinished(null)}>
-            Show next session
-          </button>
+          <p>{finished.how === 'done' ? 'Session recorded. Well done.' : 'Skipped. It does not count as a session.'}</p>
+          <div className="actions">
+            <button className="primary wide" onClick={() => setFinished(null)}>
+              Show next session
+            </button>
+            {finished.how === 'skipped' && (
+              <button
+                onClick={() =>
+                  undoSkip(db, finished.id)
+                    .then(() => setFinished(null))
+                    .catch((e: unknown) => setError(String(e)))
+                }
+              >
+                Undo skip
+              </button>
+            )}
+          </div>
         </div>
       </>
     )
@@ -53,7 +66,7 @@ export function TodayScreen() {
   const finish = (how: 'done' | 'skipped') => {
     setRapidDone(false)
     setSessionId(null)
-    setFinished(how)
+    setFinished({ how, id: session.id })
   }
 
   if (rapidDone && session.kind === 'rapid') {
@@ -165,7 +178,7 @@ function Actions({
     return (
       <div className="card">
         <h3>Do something else instead</h3>
-        <p className="small muted">It counts like any other session.</p>
+        <p className="small muted">When you mark it done, it counts for your new choice, not for the original pick.</p>
         {options.map((o) => (
           <div className="list-item" key={o.id}>
             <span className="grow">{o.name}</span>
@@ -189,7 +202,7 @@ function Actions({
       <button className="primary wide" onClick={() => (session.kind === 'rapid' ? onRapidDone() : setMode('done'))}>
         Done
       </button>
-      <button disabled={busy} onClick={() => run(() => skipSession(db, session.id), () => onFinished('skipped'))}>
+      <button className="danger" disabled={busy} onClick={() => run(() => skipSession(db, session.id), () => onFinished('skipped'))}>
         Skip
       </button>
       <button onClick={() => setMode('other')}>Do something else</button>
