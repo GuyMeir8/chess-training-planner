@@ -2,9 +2,11 @@
 // so tests can run against their own copy.
 import type { PlannerData } from '../core/planner'
 import { pickForDate } from '../core/planner'
+import { cleanTypeDraft } from '../core/plan'
+import type { TypeDraft } from '../core/plan'
 import { resolveToday } from '../core/today'
 import { DEFAULT_SETTINGS, RAPID } from '../core/types'
-import type { Block, ScheduleTarget, Session, TrainingType } from '../core/types'
+import type { ScheduleTarget, Session, TrainingType } from '../core/types'
 import { isoDate, isoNow } from '../lib/dates'
 import { newId } from '../lib/id'
 import type { PlannerDb } from './db'
@@ -75,20 +77,14 @@ export async function replaceTodayPick(db: PlannerDb, id: string, target: Schedu
 
 // ---------- Training types (SPEC.md §3.1) ----------
 
-export interface TypeDraft {
-  name: string
-  blocks: Block[]
-  triggers: string[]
-  description: string
-  baseWeight: number
-}
+export type { TypeDraft }
 
 export async function addType(db: PlannerDb, draft: TypeDraft, now = new Date()): Promise<string> {
   return db.transaction('rw', db.trainingTypes, async () => {
     const all = await db.trainingTypes.toArray()
     const order = all.reduce((max, t) => Math.max(max, t.order), -1) + 1
     const id = newId()
-    await db.trainingTypes.add({ id, ...cleanDraft(draft), archived: false, order, createdAt: isoNow(now) })
+    await db.trainingTypes.add({ id, ...cleanTypeDraft(draft), archived: false, order, createdAt: isoNow(now) })
     return id
   })
 }
@@ -98,7 +94,7 @@ export async function updateType(db: PlannerDb, id: string, draft: TypeDraft, no
   await db.transaction('rw', db.trainingTypes, db.weightChanges, async () => {
     const existing = await db.trainingTypes.get(id)
     if (!existing) throw new Error('Training type not found')
-    const clean = cleanDraft(draft)
+    const clean = cleanTypeDraft(draft)
     if (clean.baseWeight !== existing.baseWeight) {
       await db.weightChanges.add({
         id: newId(),
@@ -111,18 +107,6 @@ export async function updateType(db: PlannerDb, id: string, draft: TypeDraft, no
     }
     await db.trainingTypes.put({ ...existing, ...clean })
   })
-}
-
-function cleanDraft(d: TypeDraft): TypeDraft {
-  return {
-    name: d.name.trim(),
-    blocks: d.blocks
-      .map((b) => ({ minutes: Math.max(0, Math.round(b.minutes || 0)), activity: b.activity.trim() }))
-      .filter((b) => b.activity !== '' || b.minutes > 0),
-    triggers: d.triggers.map((t) => t.trim()).filter((t) => t !== ''),
-    description: d.description.trim(),
-    baseWeight: Number.isFinite(d.baseWeight) ? d.baseWeight : 0,
-  }
 }
 
 export async function setArchived(db: PlannerDb, id: string, archived: boolean): Promise<void> {

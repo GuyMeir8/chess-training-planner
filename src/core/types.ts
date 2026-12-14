@@ -71,6 +71,8 @@ export interface LastDoneOverride {
   /** Number of counted (training + Rapid, completed) sessions at that moment. */
   atSessionCount: number
   reason: 'newType' | 'restore' | 'manual'
+  /** For manual edits: since(x) just before the edit, for the history log. */
+  oldValue?: number
 }
 
 export type SessionKind = 'training' | 'rapid' | 'deepAnalysis'
