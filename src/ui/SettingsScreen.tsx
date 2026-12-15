@@ -108,7 +108,7 @@ export function SettingsScreen() {
         </>
       )}
 
-      <h2>Built-in sessions</h2>
+      <h2>Special Case Sessions</h2>
       <div className="card">
         <div className="list-item">
           <span className="grow">Rapid</span>
@@ -118,8 +118,15 @@ export function SettingsScreen() {
           <span className="grow">Deep Analysis</span>
           <button onClick={() => setEditing({ kind: 'deepAnalysis' })}>Edit</button>
         </div>
+      </div>
+
+      <h2>Session frame and general notes</h2>
+      <div className="card">
         <div className="list-item">
-          <span className="grow">Session frame and general notes</span>
+          <div className="grow">
+            <div>Start, end and general notes</div>
+            <div className="small muted">Shown around every session on Today.</div>
+          </div>
           <button onClick={() => setEditing({ kind: 'frame' })}>Edit</button>
         </div>
       </div>
