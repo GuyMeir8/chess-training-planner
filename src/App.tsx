@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
 import { ConfirmHost } from './ui/ConfirmHost'
+import { HistoryScreen } from './ui/HistoryScreen'
 import { PlanScreen } from './ui/PlanScreen'
 import { RefreshPrompt } from './ui/RefreshPrompt'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { TodayScreen } from './ui/TodayScreen'
 
-type Tab = 'today' | 'plan' | 'settings'
+type Tab = 'today' | 'plan' | 'history' | 'settings'
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -27,6 +28,7 @@ export default function App() {
         {!ready && !error && <p className="muted">Loading…</p>}
         {ready && tab === 'today' && <TodayScreen />}
         {ready && tab === 'plan' && <PlanScreen />}
+        {ready && tab === 'history' && <HistoryScreen />}
         {ready && tab === 'settings' && <SettingsScreen />}
       </main>
       {ready && <RefreshPrompt />}
@@ -37,6 +39,9 @@ export default function App() {
         </button>
         <button aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => setTab('plan')}>
           Plan
+        </button>
+        <button aria-current={tab === 'history' ? 'page' : undefined} onClick={() => setTab('history')}>
+          History
         </button>
         <button aria-current={tab === 'settings' ? 'page' : undefined} onClick={() => setTab('settings')}>
           Settings

@@ -75,7 +75,7 @@ export function LogOtbForm({ onClose }: { onClose: () => void }) {
 
 // ---------- The flagged games list ----------
 
-function GameHeader({ game }: { game: FlaggedGame }) {
+export function GameHeader({ game }: { game: FlaggedGame }) {
   return (
     <div className="row spread">
       <span className="small muted">
