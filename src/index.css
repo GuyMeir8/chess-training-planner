@@ -398,3 +398,23 @@ ol.projection li {
   letter-spacing: -3px;
   padding-right: 4px;
 }
+
+/* A button that reads as a link (e.g. "Flagged games (2 pending)"). */
+button.linklike {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 4px 0;
+  min-height: 36px;
+  margin: -4px 0 8px;
+  text-align: left;
+}
+textarea.roomy {
+  min-height: 200px;
+}
+button.linklike.inline {
+  margin: 0 0 0 8px;
+  min-height: 0;
+  padding: 0;
+  font-size: 0.875rem;
+}

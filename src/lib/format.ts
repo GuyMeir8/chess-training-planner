@@ -1,11 +1,11 @@
 import { round } from '../core/feedback'
 import type { PercentSplit } from '../core/feedback'
 import type { PlannerData } from '../core/planner'
-import { RAPID } from '../core/types'
+import { DEEP_ANALYSIS, RAPID } from '../core/types'
 
-/** Id → display name, including Rapid. */
+/** Id → display name, including Rapid and Deep Analysis. */
 export function nameMap(data: PlannerData): Map<string, string> {
-  return new Map<string, string>([[RAPID, 'Rapid'], ...data.types.map((t) => [t.id, t.name] as [string, string])])
+  return new Map<string, string>([[RAPID, 'Rapid'], [DEEP_ANALYSIS, 'Deep Analysis'], ...data.types.map((t) => [t.id, t.name] as [string, string])])
 }
 
 /** "Endgames 80% · Tactics 20%", or just "Endgames" for a single type. */

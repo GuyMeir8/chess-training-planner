@@ -6,14 +6,17 @@ import { round } from '../core/feedback'
 import { planRows, projectSessions, withLastDone } from '../core/plan'
 import type { ProjectedSession } from '../core/plan'
 import type { PlannerData } from '../core/planner'
-import { RAPID } from '../core/types'
+import { DEEP_ANALYSIS, RAPID } from '../core/types'
 import { db } from '../db/db'
+import { cancelDeepAnalysis, queueDeepAnalysis } from '../db/deepAnalysis'
 import { loadPlannerData } from '../db/repo'
 import { addManualEntry, setLastDone } from '../db/weightOps'
 import { isoDate } from '../lib/dates'
 import { everyText, nameMap } from '../lib/format'
 import { parseNum } from '../lib/num'
+import { LogOtbForm } from './DeepAnalysis'
 import { ManualEntryForm } from './ManualEntryForm'
+import { useWaitingGames } from './useWaitingGames'
 import { WeightControls, WeightLine } from './WeightControls'
 
 export function PlanScreen() {
@@ -21,6 +24,8 @@ export function PlanScreen() {
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [addingEntry, setAddingEntry] = useState(false)
+  const [loggingOtb, setLoggingOtb] = useState(false)
+  const waiting = useWaitingGames()
 
   if (!data) return <p className="muted">Loading…</p>
   const today = isoDate()
@@ -50,9 +55,23 @@ export function PlanScreen() {
           <h3>Next {projection.length} sessions</h3>
           {previewing && <span className="badge">preview</span>}
         </div>
-        <ProjectionList projection={projection} names={names} />
+        <ProjectionList projection={projection} names={names} onCancelQueued={(id) => void cancelDeepAnalysis(db, id)} />
         <p className="small muted">A forecast, assuming each session gets done and weights stay as they are today.</p>
       </div>
+
+      {loggingOtb ? (
+        <LogOtbForm onClose={() => setLoggingOtb(false)} />
+      ) : (
+        <div className="actions" style={{ marginBottom: waiting?.length === 0 ? 4 : 12 }}>
+          <button onClick={() => void queueDeepAnalysis(db)}>Deep analysis next</button>
+          <button onClick={() => setLoggingOtb(true)}>Log OTB game</button>
+        </div>
+      )}
+      {!loggingOtb && waiting?.length === 0 && (
+        <p className="small muted" style={{ marginBottom: 12 }}>
+          No flagged games yet.
+        </p>
+      )}
 
       {addingEntry ? (
         <div className="card">
@@ -137,13 +156,30 @@ export function PlanScreen() {
   )
 }
 
-export function ProjectionList({ projection, names, highlight }: { projection: ProjectedSession[]; names: Map<string, string>; highlight?: string }) {
+export function ProjectionList({
+  projection,
+  names,
+  highlight,
+  onCancelQueued,
+}: {
+  projection: ProjectedSession[]
+  names: Map<string, string>
+  highlight?: string
+  /** When given, queued Deep Analyses get a Cancel button. */
+  onCancelQueued?: (sessionId: string) => void
+}) {
   return (
     <ol className="projection">
       {projection.map((p, i) => (
-        <li key={i} className={p.target === highlight ? 'highlight' : undefined}>
+        <li key={p.queuedId ?? i} className={p.target === highlight ? 'highlight' : undefined}>
           {names.get(p.target) ?? '?'}
           {p.frozen && <span className="muted small"> (today, fixed)</span>}
+          {p.target === DEEP_ANALYSIS && <span className="muted small"> (queued)</span>}
+          {p.queuedId && onCancelQueued && (
+            <button className="linklike inline" onClick={() => onCancelQueued(p.queuedId!)}>
+              Cancel
+            </button>
+          )}
         </li>
       ))}
     </ol>

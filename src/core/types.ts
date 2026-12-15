@@ -60,7 +60,9 @@ export interface WeightChange {
 
 /** 'rapid' or a training type id. */
 export type ScheduleTarget = string
-export const RAPID = 'rapid' as const
+export const RAPID = 'rapid'
+/** Marks a queued Deep Analysis in the projection. Never a scheduler target (§3.5). */
+export const DEEP_ANALYSIS = 'deepAnalysis' as const
 
 export interface LastDoneOverride {
   id: string

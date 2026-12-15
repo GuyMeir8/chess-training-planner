@@ -17,6 +17,7 @@ export function FeedbackList({
   gamesCount,
   points,
   persistKey,
+  startOpen = true,
 }: {
   items: FeedbackDraft[]
   onChange: (items: FeedbackDraft[]) => void
@@ -25,9 +26,11 @@ export function FeedbackList({
   points: number
   /** When given, the open editor and its half-filled item are remembered (see useStoredState). */
   persistKey?: string
+  /** Open the "add item" editor straight away when there are no items (default). Off where feedback is optional. */
+  startOpen?: boolean
 }) {
   // null: not editing; -1: adding a new item; i: editing item i.
-  const [editing, setEditing] = useStoredState<number | null>(persistKey && `${persistKey}:editing`, items.length === 0 ? -1 : null)
+  const [editing, setEditing] = useStoredState<number | null>(persistKey && `${persistKey}:editing`, startOpen && items.length === 0 ? -1 : null)
   const itemKey = (i: number) => persistKey && `${persistKey}:item:${i}`
   const close = () => {
     if (editing !== null && persistKey) forgetStored(`${persistKey}:item:${editing}`)

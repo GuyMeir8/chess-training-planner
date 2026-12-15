@@ -1,21 +1,33 @@
-// Today: SPEC.md §5.4. Shows the frozen pick framed by the session start and end.
+// Today: SPEC.md §5.4 and §3.5. Shows the frozen pick (or a queued Deep Analysis)
+// framed by the session start and end.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { RAPID } from '../core/types'
 import type { Session, TrainingType } from '../core/types'
 import { db } from '../db/db'
+import { cancelDeepAnalysis, deepAnalysisInstead } from '../db/deepAnalysis'
 import { getOrCreateTodaySession, replaceTodayPick } from '../db/repo'
+import { DeepAnalysisDone, FlaggedGamesScreen, LogOtbForm } from './DeepAnalysis'
+import { useWaitingGames } from './useWaitingGames'
 import { RapidDone, TrainingDone } from './DoneScreens'
 import { BlockList } from './editors'
 
-type Mode = 'view' | 'done' | 'other'
+type Mode = 'view' | 'done' | 'other' | 'otb'
+/** Screens that take over all of Today. */
+type FullScreen = null | 'rapidDone' | 'deepDone' | 'flagged'
 
 export function TodayScreen() {
   // After Done, the next pick waits until asked for, so it is not frozen too early.
   const [finished, setFinished] = useState(false)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [rapidDone, setRapidDone] = useState(false)
+  const [full, setFull] = useState<FullScreen>(null)
+  // Bumped when today's session is replaced (Deep analysis instead / cancelled), to load the new one.
+  const [reload, setReload] = useState(0)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [full])
 
   useEffect(() => {
     if (finished) return
@@ -26,7 +38,7 @@ export function TodayScreen() {
     return () => {
       cancelled = true
     }
-  }, [finished])
+  }, [finished, reload])
 
   const session = useLiveQuery(() => (sessionId ? db.sessions.get(sessionId) : undefined), [sessionId])
   const types = useLiveQuery(() => db.trainingTypes.orderBy('order').toArray(), [])
@@ -51,14 +63,22 @@ export function TodayScreen() {
   if (!session || !types || !frame) return <p className="muted">Loading…</p>
 
   const finish = () => {
-    setRapidDone(false)
+    setFull(null)
     setSessionId(null)
     setFinished(true)
   }
-
-  if (rapidDone && session.kind === 'rapid') {
-    return <RapidDone session={session} types={types} onBack={() => setRapidDone(false)} onDone={finish} />
+  const replaced = () => {
+    setSessionId(null)
+    setReload((n) => n + 1)
   }
+
+  if (full === 'rapidDone' && session.kind === 'rapid') {
+    return <RapidDone session={session} types={types} onBack={() => setFull(null)} onDone={finish} />
+  }
+  if (full === 'deepDone' && session.kind === 'deepAnalysis') {
+    return <DeepAnalysisDone session={session} types={types} onBack={() => setFull(null)} onDone={finish} />
+  }
+  if (full === 'flagged') return <FlaggedGamesScreen onBack={() => setFull(null)} />
 
   return (
     <>
@@ -69,6 +89,7 @@ export function TodayScreen() {
       </div>
 
       <PickCard session={session} types={types} />
+      <FlaggedLink onOpen={() => setFull('flagged')} />
 
       <div className="card">
         <div className="label">End</div>
@@ -79,10 +100,8 @@ export function TodayScreen() {
         session={session}
         types={types}
         onFinished={finish}
-        onRapidDone={() => {
-          setRapidDone(true)
-          window.scrollTo(0, 0)
-        }}
+        onReplaced={replaced}
+        onFullDone={() => setFull(session.kind === 'rapid' ? 'rapidDone' : 'deepDone')}
       />
 
       {frame.generalNotes && (
@@ -122,7 +141,7 @@ function PickCard({ session, types }: { session: Session; types: TrainingType[] 
     <div className="card">
       <div className="row spread">
         <div className="label">Today's session</div>
-        {session.wasOverride && <span className="badge">changed by you</span>}
+        {session.wasOverride && session.kind !== 'deepAnalysis' && <span className="badge">changed by you</span>}
       </div>
       <div className="pick-name">{name}</div>
       <BlockList blocks={blocks} />
@@ -135,15 +154,20 @@ function Actions({
   session,
   types,
   onFinished,
-  onRapidDone,
+  onReplaced,
+  onFullDone,
 }: {
   session: Session
   types: TrainingType[]
   onFinished: () => void
-  onRapidDone: () => void
+  /** Today's session was swapped for another record (Deep Analysis started or cancelled). */
+  onReplaced: () => void
+  /** Rapid and Deep Analysis have their own full-screen Done form. */
+  onFullDone: () => void
 }) {
   const [mode, setMode] = useState<Mode>('view')
   const [busy, setBusy] = useState(false)
+  const waiting = useWaitingGames()
 
   const run = async (fn: () => Promise<void>, after?: () => void) => {
     setBusy(true)
@@ -155,7 +179,9 @@ function Actions({
     }
   }
 
-  if (mode === 'done' && session.kind !== 'rapid') {
+  if (mode === 'otb') return <LogOtbForm onClose={() => setMode('view')} />
+
+  if (mode === 'done' && session.kind === 'training') {
     return <TrainingDone session={session} types={types} onBack={() => setMode('view')} onDone={onFinished} />
   }
 
@@ -184,15 +210,57 @@ function Actions({
     )
   }
 
+  const done = () => (session.kind === 'training' ? setMode('done') : onFullDone())
+  const noGames = waiting !== undefined && waiting.length === 0
+
+  if (session.kind === 'deepAnalysis') {
+    return (
+      <div className="actions" style={{ marginBottom: 12 }}>
+        <button className="primary wide" onClick={done}>
+          Done
+        </button>
+        <button
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm('Cancel this Deep Analysis? Today goes back to the normal schedule.')) {
+              void run(() => cancelDeepAnalysis(db, session.id), onReplaced)
+            }
+          }}
+        >
+          Cancel deep analysis
+        </button>
+        <button onClick={() => setMode('otb')}>Log OTB game</button>
+      </div>
+    )
+  }
+
   return (
-    <div className="actions" style={{ marginBottom: 12 }}>
-      <button className="primary wide" onClick={() => (session.kind === 'rapid' ? onRapidDone() : setMode('done'))}>
-        Done
-      </button>
-      <button className="wide" onClick={() => setMode('other')}>
-        Do something else
-      </button>
-    </div>
+    <>
+      <div className="actions" style={{ marginBottom: noGames ? 4 : 12 }}>
+        <button className="primary wide" onClick={done}>
+          Done
+        </button>
+        <button className="wide" onClick={() => setMode('other')}>
+          Do something else
+        </button>
+        <button disabled={busy} onClick={() => run(async () => void (await deepAnalysisInstead(db)), onReplaced)}>
+          Deep analysis instead
+        </button>
+        <button onClick={() => setMode('otb')}>Log OTB game</button>
+      </div>
+      {noGames && <p className="small muted" style={{ marginBottom: 12 }}>No flagged games yet.</p>}
+    </>
+  )
+}
+
+/** "Flagged games (N pending)": the backlog is always one tap away (§3.5). */
+function FlaggedLink({ onOpen }: { onOpen: () => void }) {
+  const waiting = useWaitingGames()
+  if (!waiting) return null
+  return (
+    <button className="linklike" onClick={onOpen}>
+      Flagged games ({waiting.length === 0 ? 'none' : waiting.length} pending) ›
+    </button>
   )
 }
 

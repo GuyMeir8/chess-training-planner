@@ -7,7 +7,7 @@ import { computeTargets, historyFromSessions, makeOverride, pickNext, sessionsSi
 import type { StartingPoint } from './scheduler'
 import { computeWeights } from './weights'
 import type { WeightBreakdown } from './weights'
-import { RAPID } from './types'
+import { DEEP_ANALYSIS, RAPID } from './types'
 import type {
   Block,
   IsoDate,
@@ -108,9 +108,17 @@ function hasActiveOverride(id: ScheduleTarget, history: ScheduleTarget[], overri
 // ---------- Projection ----------
 
 export interface ProjectedSession {
-  target: ScheduleTarget
+  /** A type id, Rapid, or DEEP_ANALYSIS for a queued Deep Analysis. */
+  target: ScheduleTarget | typeof DEEP_ANALYSIS
   /** True for the pick already frozen on Today. */
   frozen: boolean
+  /** The queued Deep Analysis session, so it can be cancelled. */
+  queuedId?: string
+}
+
+/** Queued Deep Analysis sessions, in the order Today will show them. */
+export function queuedDeepAnalyses(sessions: Session[]): Session[] {
+  return sessions.filter((s) => s.status === 'queued').sort((a, b) => (a.pickedAt < b.pickedAt ? -1 : 1))
 }
 
 /** The pick frozen on Today, if any (a pending training or Rapid session). */
@@ -128,8 +136,12 @@ export function projectSessions(data: PlannerData, date: IsoDate, count = data.s
   const input = buildSchedulerInput(data, date)
   const history = [...input.history]
   const result: ProjectedSession[] = []
-  const frozen = frozenSession(data.sessions)
-  if (frozen && count > 0) {
+  // Queued Deep Analyses come first (§3.5). They displace a frozen pick, which is
+  // then picked again afresh, so in that case the frozen pick isn't shown as fixed.
+  const queued = queuedDeepAnalyses(data.sessions)
+  for (const q of queued.slice(0, count)) result.push({ target: DEEP_ANALYSIS, frozen: false, queuedId: q.id })
+  const frozen = queued.length === 0 ? frozenSession(data.sessions) : undefined
+  if (frozen && result.length < count) {
     const target = frozen.kind === 'rapid' ? RAPID : frozen.trainingTypeId!
     result.push({ target, frozen: true })
     history.push(target)
