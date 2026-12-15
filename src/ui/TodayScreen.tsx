@@ -89,7 +89,6 @@ export function TodayScreen() {
       </div>
 
       <PickCard session={session} types={types} />
-      <FlaggedLink onOpen={() => setFull('flagged')} />
 
       <div className="card">
         <div className="label">End</div>
@@ -102,6 +101,7 @@ export function TodayScreen() {
         onFinished={finish}
         onReplaced={replaced}
         onFullDone={() => setFull(session.kind === 'rapid' ? 'rapidDone' : 'deepDone')}
+        onOpenFlagged={() => setFull('flagged')}
       />
 
       {frame.generalNotes && (
@@ -156,6 +156,7 @@ function Actions({
   onFinished,
   onReplaced,
   onFullDone,
+  onOpenFlagged,
 }: {
   session: Session
   types: TrainingType[]
@@ -164,10 +165,10 @@ function Actions({
   onReplaced: () => void
   /** Rapid and Deep Analysis have their own full-screen Done form. */
   onFullDone: () => void
+  onOpenFlagged: () => void
 }) {
   const [mode, setMode] = useState<Mode>('view')
   const [busy, setBusy] = useState(false)
-  const waiting = useWaitingGames()
 
   const run = async (fn: () => Promise<void>, after?: () => void) => {
     setBusy(true)
@@ -178,8 +179,7 @@ function Actions({
       setBusy(false)
     }
   }
-
-  if (mode === 'otb') return <LogOtbForm onClose={() => setMode('view')} />
+  const startDeepAnalysis = () => run(async () => void (await deepAnalysisInstead(db)), onReplaced)
 
   if (mode === 'done' && session.kind === 'training') {
     return <TrainingDone session={session} types={types} onBack={() => setMode('view')} onDone={onFinished} />
@@ -190,7 +190,7 @@ function Actions({
     const options = [{ id: RAPID, name: 'Rapid' }, ...types.filter((t) => !t.archived)]
     return (
       <div className="card">
-        <h3>Do something else instead</h3>
+        <h3>Switch to another session</h3>
         <p className="small muted">When you mark it done, it counts for your new choice, not for the original pick.</p>
         {options.map((o) => (
           <div className="list-item" key={o.id}>
@@ -203,6 +203,15 @@ function Actions({
             </button>
           </div>
         ))}
+        <div className="list-item">
+          <div className="grow">
+            <div>Deep Analysis</div>
+            <div className="small muted">Doesn't count for any type; today's pick stays due.</div>
+          </div>
+          <button disabled={busy} onClick={startDeepAnalysis}>
+            Choose
+          </button>
+        </div>
         <button style={{ marginTop: 8 }} onClick={() => setMode('view')}>
           Cancel
         </button>
@@ -210,57 +219,78 @@ function Actions({
     )
   }
 
-  const done = () => (session.kind === 'training' ? setMode('done') : onFullDone())
-  const noGames = waiting !== undefined && waiting.length === 0
-
-  if (session.kind === 'deepAnalysis') {
-    return (
-      <div className="actions" style={{ marginBottom: 12 }}>
-        <button className="primary wide" onClick={done}>
-          Done
-        </button>
-        <button
-          disabled={busy}
-          onClick={() => {
-            if (window.confirm('Cancel this Deep Analysis? Today goes back to the normal schedule.')) {
-              void run(() => cancelDeepAnalysis(db, session.id), onReplaced)
-            }
-          }}
-        >
-          Cancel deep analysis
-        </button>
-        <button onClick={() => setMode('otb')}>Log OTB game</button>
-      </div>
-    )
-  }
-
+  const isDeep = session.kind === 'deepAnalysis'
   return (
     <>
-      <div className="actions" style={{ marginBottom: noGames ? 4 : 12 }}>
-        <button className="primary wide" onClick={done}>
+      <div className="actions" style={{ marginBottom: 12 }}>
+        <button className="primary wide" onClick={() => (session.kind === 'training' ? setMode('done') : onFullDone())}>
           Done
         </button>
-        <button className="wide" onClick={() => setMode('other')}>
-          Do something else
-        </button>
-        <button disabled={busy} onClick={() => run(async () => void (await deepAnalysisInstead(db)), onReplaced)}>
-          Deep analysis instead
-        </button>
-        <button onClick={() => setMode('otb')}>Log OTB game</button>
+        {isDeep ? (
+          <button
+            className="wide"
+            disabled={busy}
+            onClick={() => {
+              if (window.confirm('Cancel this Deep Analysis? Today goes back to the normal schedule.')) {
+                void run(() => cancelDeepAnalysis(db, session.id), onReplaced)
+              }
+            }}
+          >
+            Cancel deep analysis
+          </button>
+        ) : (
+          <button className="wide" onClick={() => setMode('other')}>
+            Switch session
+          </button>
+        )}
       </div>
-      {noGames && <p className="small muted" style={{ marginBottom: 12 }}>No flagged games yet.</p>}
+
+      <DeepAnalysisCard
+        logging={mode === 'otb'}
+        onLog={() => setMode(mode === 'otb' ? 'view' : 'otb')}
+        onOpenFlagged={onOpenFlagged}
+        onStart={isDeep ? undefined : startDeepAnalysis}
+        busy={busy}
+      />
     </>
   )
 }
 
-/** "Flagged games (N pending)": the backlog is always one tap away (§3.5). */
-function FlaggedLink({ onOpen }: { onOpen: () => void }) {
+/** Everything Deep Analysis on Today (§3.5): the backlog one tap away, Log OTB game, and starting one. */
+function DeepAnalysisCard({
+  logging,
+  onLog,
+  onOpenFlagged,
+  onStart,
+  busy,
+}: {
+  logging: boolean
+  onLog: () => void
+  onOpenFlagged: () => void
+  /** Missing when today's session already is a Deep Analysis. */
+  onStart?: () => void
+  busy: boolean
+}) {
   const waiting = useWaitingGames()
-  if (!waiting) return null
+  if (logging) return <LogOtbForm onClose={onLog} />
+  const count = waiting?.length ?? 0
   return (
-    <button className="linklike" onClick={onOpen}>
-      Flagged games ({waiting.length === 0 ? 'none' : waiting.length} pending) ›
-    </button>
+    <div className="card">
+      <div className="label">Deep Analysis</div>
+      <button className="linklike" onClick={onOpenFlagged}>
+        Flagged games ({count === 0 ? 'none' : count} pending) ›
+      </button>
+      <div className="actions">
+        {onStart && (
+          <button disabled={busy} onClick={onStart}>
+            Deep analysis instead
+          </button>
+        )}
+        <button className={onStart ? undefined : 'wide'} onClick={onLog}>
+          Log OTB game
+        </button>
+      </div>
+    </div>
   )
 }
 
