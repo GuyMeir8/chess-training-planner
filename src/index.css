@@ -418,3 +418,34 @@ button.linklike.inline {
   padding: 0;
   font-size: 0.875rem;
 }
+
+/* In-app confirm box (ConfirmHost). */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.dialog {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+}
+.dialog h3 {
+  margin-top: 0;
+}
+button.danger-solid {
+  /* A fixed deep red, so white text stays readable in both themes. */
+  background: #b3393b;
+  border-color: #b3393b;
+  color: #fff;
+  font-weight: 600;
+}

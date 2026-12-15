@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
+import { ConfirmHost } from './ui/ConfirmHost'
 import { PlanScreen } from './ui/PlanScreen'
 import { RefreshPrompt } from './ui/RefreshPrompt'
 import { SettingsScreen } from './ui/SettingsScreen'
@@ -29,6 +30,7 @@ export default function App() {
         {ready && tab === 'settings' && <SettingsScreen />}
       </main>
       {ready && <RefreshPrompt />}
+      <ConfirmHost />
       <nav className="tabs">
         <button aria-current={tab === 'today' ? 'page' : undefined} onClick={() => setTab('today')}>
           Today

@@ -7,6 +7,7 @@ import { db } from '../db/db'
 import { deleteUnusedType, reorderTypes, setArchived, updateType, usedTypeIds } from '../db/repo'
 import type { TypeDraft } from '../db/repo'
 import { totalMinutes } from '../lib/blocks'
+import { askConfirm } from '../lib/confirm'
 import { AddTypeScreen } from './AddTypeScreen'
 import { SortableList } from './SortableList'
 import { BlocksEditor, TextListEditor } from './editors'
@@ -50,7 +51,13 @@ export function SettingsScreen() {
   const archived = types.filter((t) => t.archived)
 
   const remove = async (t: TrainingType) => {
-    if (!window.confirm(`Delete "${t.name}"? It has never been used, so nothing else is lost.`)) return
+    const ok = await askConfirm({
+      title: `Delete "${t.name}"?`,
+      message: 'It has never been used, so nothing else is lost.',
+      confirmLabel: 'Delete',
+      danger: true,
+    })
+    if (!ok) return
     await deleteUnusedType(db, t.id)
   }
 
@@ -156,7 +163,12 @@ function TypeEditor({ existing, onClose }: { existing: TrainingType; onClose: ()
   }
 
   const archive = async () => {
-    if (!window.confirm(`Archive "${existing.name}"? It stops being scheduled. Its history is kept and you can restore it.`)) return
+    const ok = await askConfirm({
+      title: `Archive "${existing.name}"?`,
+      message: 'It stops being scheduled. Its history is kept and you can restore it.',
+      confirmLabel: 'Archive',
+    })
+    if (!ok) return
     await setArchived(db, existing.id, true)
     onClose()
   }

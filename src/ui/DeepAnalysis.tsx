@@ -7,6 +7,7 @@ import type { FlaggedGame, Session, TrainingType } from '../core/types'
 import { db } from '../db/db'
 import { completeDeepAnalysis, deepAnalysisDoneError, editFlaggedGame, logOtbGame, otbError, unflagGame } from '../db/deepAnalysis'
 import type { AnalysedGameDraft } from '../db/deepAnalysis'
+import { askConfirm } from '../lib/confirm'
 import { isoDate } from '../lib/dates'
 import { forgetAllDrafts, useStoredState } from '../lib/storedState'
 import { FeedbackList } from './FeedbackForm'
@@ -111,7 +112,13 @@ export function FlaggedGamesScreen({ onBack }: { onBack: () => void }) {
   if (!games) return <p className="muted">Loading…</p>
 
   const remove = async (g: FlaggedGame) => {
-    if (!window.confirm('Remove this game from the list? Use this for a game flagged by mistake.')) return
+    const ok = await askConfirm({
+      title: 'Remove this game from the list?',
+      message: 'Use this for a game flagged by mistake.',
+      confirmLabel: 'Remove',
+      danger: true,
+    })
+    if (!ok) return
     await unflagGame(db, g.id).catch((e: unknown) => setError(String(e)))
   }
 

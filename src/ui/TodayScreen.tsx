@@ -9,6 +9,7 @@ import { cancelDeepAnalysis, deepAnalysisInstead } from '../db/deepAnalysis'
 import { getOrCreateTodaySession, replaceTodayPick } from '../db/repo'
 import { DeepAnalysisDone, FlaggedGamesScreen, LogOtbForm } from './DeepAnalysis'
 import { useWaitingGames } from './useWaitingGames'
+import { askConfirm } from '../lib/confirm'
 import { RapidDone, TrainingDone } from './DoneScreens'
 import { BlockList } from './editors'
 
@@ -230,10 +231,15 @@ function Actions({
           <button
             className="wide"
             disabled={busy}
-            onClick={() => {
-              if (window.confirm('Cancel this Deep Analysis? Today goes back to the normal schedule.')) {
-                void run(() => cancelDeepAnalysis(db, session.id), onReplaced)
-              }
+            onClick={async () => {
+              const ok = await askConfirm({
+                title: 'Cancel this Deep Analysis?',
+                message: 'Today goes back to the normal schedule.',
+                confirmLabel: 'Cancel It',
+                cancelLabel: 'Keep It',
+                danger: true,
+              })
+              if (ok) await run(() => cancelDeepAnalysis(db, session.id), onReplaced)
             }}
           >
             Cancel Deep Analysis

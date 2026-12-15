@@ -328,3 +328,4 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **The projection** shows queued Deep Analyses first, each with Cancel. While any are queued, the pick frozen on Today isn't shown as fixed, because it will be displaced and picked again afresh (Phase 4).
 - **Today's layout** (after Phase 4, your decision): Done and Switch Session under the session; below them a Deep Analysis card with the "Flagged Games (N Pending)" link, Deep Analysis Instead and Log OTB Game. Its "none pending" stands in for the "no flagged games" hint.
 - **Button labels use title case** ("Switch Session", "Save as Done"); small words like "as", "with" stay lower case (after Phase 4, your decision).
+- **Confirmations use an in-app box** instead of the browser's pop-up, so they look the same in the browser, on the phone and in the Android app (after Phase 4).
