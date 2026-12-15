@@ -332,7 +332,7 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **chess.com in the browser**: a normal fetch works (no CORS problem), so no proxy is needed on the web. On Android, Capacitor's native HTTP handles it (Phase 5).
 - **Recent Games**: tapping a game fills the next card with no link and no chess.com game; if all are full, a card is added. Tapping it again takes it off its card (note and flag stay). Editing a card's link by hand detaches the chess.com game. Requests give up after 30 seconds (Phase 5).
 - **Unknown username**: in a browser chess.com's "no such player" reply can't be read, so it shows as "didn't answer / check the username" rather than a precise message (Phase 5).
-- **Android**: app id `app.chesstrainingplanner`. `.\scripts\build-apk.ps1` builds a debug APK into `apk\`. The app keeps its own data, separate from the phone browser's; Backup moves it between them (Phase 5, 7).
+- **Android**: app id `app.chesstrainingplanner`. `.\scripts\build-release.ps1` builds the signed release APK into `apk\` (Phase 8; the debug script is gone). The app keeps its own data, separate from the phone browser's; Backup moves it between them (Phase 5, 7).
 - **History** is a fourth tab with four sections: Sessions, Games, Weights, Log (Phase 6).
   - **Weights**: one filter row (type, date range with 30 days / 90 days / 1 year / All, or From–To) scopes the chart and the entry list. "All" goes back at most two years. The feedback-count table always shows 30 / 90 / all days, as specified.
   - **The chart** shows the weight the scheduler used each day (temporary if active), with the base weight as it was that day. A type's line starts on the day it was created. With all types selected, only types that had weight in the range are drawn. Colours are fixed by the type's place in Settings. Tapping shows that day's values under the chart; "Show as Table" lists the numbers.
@@ -342,3 +342,10 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
   - **Save Backup** writes one JSON file with every table (`chess-training-backup-YYYY-MM-DD-HHMM.json`). In a browser it downloads; in the Android app it opens the share sheet (Drive, Gmail, Quick Share…), since the app has no downloads folder.
   - **Import Backup** checks the file first (right app, not from a newer version, nothing missing), shows what it holds, and asks before replacing everything. The replace is all-or-nothing. Unsaved Done drafts are cleared and the app restarts.
   - Each device remembers when it last saved a backup and shows it.
+- **Android** (Phase 8):
+  - **Icon**: a cream pawn on a green board, from `assets/icon.svg`. `node scripts/make-icons.mjs` regenerates every Android size, the splash screens (light and dark) and the browser favicon.
+  - **Signing**: release builds use a permanent key in `signing\` (made once by `scripts\make-signing-key.ps1`; not in Git). Android only installs an update signed with the same key, so a copy of that folder is kept off this PC. Moving from the old debug build needed one backup → uninstall → install → import.
+  - **Version**: set only in `package.json`. Android's versionCode is derived from it (1.2.3 → 10203), and Settings shows it at the bottom. Raise it before each release.
+  - **Release build**: not shrunk (R8 off), because a shrunk build that breaks a plugin can't be debugged without USB; the APK is about 4 MB anyway.
+  - **Back button**: presses the last visible Back/Cancel (marked `data-back`): a confirm box, an open form or a sub-screen. With none, it goes to Today; on Today it sends the app to the background.
+  - **Status bar**: icons follow the phone's light/dark mode, over the app's own background colour.

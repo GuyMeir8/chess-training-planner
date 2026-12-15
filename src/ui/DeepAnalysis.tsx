@@ -64,7 +64,7 @@ export function LogOtbForm({ onClose }: { onClose: () => void }) {
       </div>
       {error && <p className="error">{error}</p>}
       <div className="actions">
-        <button onClick={onClose}>Cancel</button>
+        <button data-back onClick={onClose}>Cancel</button>
         <button className="primary" onClick={save}>
           Save
         </button>
@@ -191,7 +191,7 @@ export function FlaggedGamesScreen({ onBack }: { onBack: () => void }) {
       )}
       {error && !editing && <p className="error">{error}</p>}
 
-      <button style={{ marginBottom: 12 }} onClick={onBack}>
+      <button data-back style={{ marginBottom: 12 }} onClick={onBack}>
         Back
       </button>
     </>
@@ -312,7 +312,7 @@ export function DeepAnalysisDone({
 
       {error && <p className="error">{error}</p>}
       <div className="actions" style={{ marginBottom: 12 }}>
-        <button type="button" onClick={onBack}>
+        <button type="button" data-back onClick={onBack}>
           Back
         </button>
         <button type="button" className="primary" disabled={busy} onClick={save}>

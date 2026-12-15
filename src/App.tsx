@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
+import { setupBackButton } from './lib/backButton'
 import { ConfirmHost } from './ui/ConfirmHost'
 import { HistoryScreen } from './ui/HistoryScreen'
 import { PlanScreen } from './ui/PlanScreen'
@@ -14,6 +15,21 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('today')
+
+  // The phone's back button: off another tab, it goes to Today (see lib/backButton).
+  const tabRef = useRef(tab)
+  useEffect(() => {
+    tabRef.current = tab
+  }, [tab])
+  useEffect(
+    () =>
+      setupBackButton(() => {
+        if (tabRef.current === 'today') return false
+        setTab('today')
+        return true
+      }),
+    [],
+  )
 
   useEffect(() => {
     ensureSeeded(db)

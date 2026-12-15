@@ -174,7 +174,7 @@ function RapidDoneForm({
 
       {error && <p className="error">{error}</p>}
       <div className="actions" style={{ marginBottom: 12 }}>
-        <button type="button" onClick={onBack}>
+        <button type="button" data-back onClick={onBack}>
           Back
         </button>
         <button type="button" className="primary" disabled={busy || feedback.length === 0} onClick={save}>
@@ -229,7 +229,7 @@ export function TrainingDone({ session, types, onBack, onDone }: { session: Sess
       )}
       {error && <p className="error">{error}</p>}
       <div className="actions">
-        <button type="button" onClick={onBack}>
+        <button type="button" data-back onClick={onBack}>
           Back
         </button>
         <button type="button" className="primary" disabled={busy} onClick={save}>

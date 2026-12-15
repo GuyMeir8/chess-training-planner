@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the dark bg variable in src/index.css. -->
+    <color name="app_background">#17191C</color>
+</resources>

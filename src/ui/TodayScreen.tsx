@@ -213,7 +213,7 @@ function Actions({
             Choose
           </button>
         </div>
-        <button style={{ marginTop: 8 }} onClick={() => setMode('view')}>
+        <button data-back style={{ marginTop: 8 }} onClick={() => setMode('view')}>
           Cancel
         </button>
       </div>

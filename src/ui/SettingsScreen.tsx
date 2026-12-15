@@ -148,6 +148,8 @@ export function SettingsScreen() {
 
       <h2>Backup</h2>
       <BackupCard />
+
+      <p className="small muted" style={{ textAlign: 'center' }}>Chess Training Planner {__APP_VERSION__}</p>
     </>
   )
 }
@@ -211,7 +213,7 @@ function TypeEditor({ existing, onClose }: { existing: TrainingType; onClose: ()
         </div>
         {error && <p className="error">{error}</p>}
         <div className="actions">
-          <button onClick={onClose}>Cancel</button>
+          <button data-back onClick={onClose}>Cancel</button>
           <button className="primary" onClick={save}>
             Save
           </button>
@@ -269,7 +271,7 @@ function BuiltInForm({
           <textarea id="desc" value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
         <div className="actions">
-          <button onClick={onClose}>Cancel</button>
+          <button data-back onClick={onClose}>Cancel</button>
           <button className="primary" onClick={save}>
             Save
           </button>
@@ -308,7 +310,7 @@ function FrameForm({ initial, onClose }: { initial: { start: string; end: string
           <textarea id="notes" value={frame.generalNotes} onChange={(e) => setFrame({ ...frame, generalNotes: e.target.value })} />
         </div>
         <div className="actions">
-          <button onClick={onClose}>Cancel</button>
+          <button data-back onClick={onClose}>Cancel</button>
           <button className="primary" onClick={save}>
             Save
           </button>

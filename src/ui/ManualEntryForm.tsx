@@ -74,7 +74,7 @@ export function ManualEntryForm({
       <ManualEntryFields types={types} value={value} onChange={setValue} />
       {error && <p className="error">{error}</p>}
       <div className="actions">
-        <button type="button" onClick={onCancel}>
+        <button type="button" data-back onClick={onCancel}>
           Cancel
         </button>
         <button type="button" className="primary" onClick={save}>

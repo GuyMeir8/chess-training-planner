@@ -25,3 +25,6 @@ dist-ssr
 
 # Built APKs (scripts/build-apk.ps1)
 apk/
+
+# Release signing key and its password: never commit. Keep a copy somewhere safe.
+signing/

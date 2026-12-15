@@ -113,7 +113,7 @@ function TemporaryForm({ typeId, onClose }: { typeId: string; onClose: () => voi
       </div>
       {error && <p className="error">{error}</p>}
       <div className="actions">
-        <button type="button" onClick={onClose}>
+        <button type="button" data-back onClick={onClose}>
           Cancel
         </button>
         <button type="button" className="primary" onClick={save}>
@@ -140,7 +140,7 @@ function BaseForm({ typeId, current, onClose }: { typeId: string; current: numbe
       <input className="num" inputMode="decimal" aria-label="Base weight" value={text} onChange={(e) => setText(e.target.value)} />
       {error && <p className="error">{error}</p>}
       <div className="actions" style={{ marginTop: 8 }}>
-        <button type="button" onClick={onClose}>
+        <button type="button" data-back onClick={onClose}>
           Cancel
         </button>
         <button type="button" className="primary" onClick={save}>

@@ -209,7 +209,7 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
 
       {saveError && <p className="error">{saveError}</p>}
       <div className="actions" style={{ marginBottom: 12 }}>
-        <button type="button" onClick={onClose}>
+        <button type="button" data-back onClick={onClose}>
           Cancel
         </button>
         <button type="button" className="primary" disabled={error !== null} onClick={save}>

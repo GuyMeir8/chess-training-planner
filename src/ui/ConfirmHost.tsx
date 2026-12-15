@@ -20,7 +20,7 @@ export function ConfirmHost() {
         <h3 id="dialog-title">{req.title}</h3>
         {req.message && <p className="muted">{req.message}</p>}
         <div className="actions">
-          <button onClick={() => answerConfirm(false)}>{req.cancelLabel ?? 'Cancel'}</button>
+          <button data-back onClick={() => answerConfirm(false)}>{req.cancelLabel ?? 'Cancel'}</button>
           <button className={req.danger ? 'danger-solid' : 'primary'} autoFocus onClick={() => answerConfirm(true)}>
             {req.confirmLabel}
           </button>
