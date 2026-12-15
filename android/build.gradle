@@ -27,3 +27,19 @@ allprojects {
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
+
+// Some Capacitor plugins (filesystem) ask Gradle for a Java 21 compiler. This
+// machine has the Java that ships with Android Studio (newer), so let plugins
+// compile with that one; the output still targets Java 21, as they ask.
+subprojects {
+    afterEvaluate { p ->
+        def javaExt = p.extensions.findByName('java')
+        if (p.extensions.findByName('kotlin') != null && javaExt != null) {
+            def current = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
+            javaExt.toolchain.languageVersion.set(current)
+            p.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+            }
+        }
+    }
+}

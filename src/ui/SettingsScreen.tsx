@@ -1,5 +1,5 @@
-// Settings so far: training types, Rapid, Deep Analysis, session frame and notes.
-// The other settings (§6) come in Phase 7.
+// Settings (SPEC.md §6): training types, special case sessions, chess.com, session
+// frame and notes, the number settings, and backup.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import type { Block, TrainingType } from '../core/types'
@@ -9,6 +9,8 @@ import type { TypeDraft } from '../db/repo'
 import { totalMinutes } from '../lib/blocks'
 import { askConfirm } from '../lib/confirm'
 import { AddTypeScreen } from './AddTypeScreen'
+import { BackupCard } from './BackupCard'
+import { GeneralSettings } from './GeneralSettings'
 import { SortableList } from './SortableList'
 import { BlocksEditor, TextListEditor } from './editors'
 import { WeightControls } from './WeightControls'
@@ -140,6 +142,12 @@ export function SettingsScreen() {
           <button onClick={() => setEditing({ kind: 'frame' })}>Edit</button>
         </div>
       </div>
+
+      <h2>Weights and Scheduling</h2>
+      <GeneralSettings />
+
+      <h2>Backup</h2>
+      <BackupCard />
     </>
   )
 }

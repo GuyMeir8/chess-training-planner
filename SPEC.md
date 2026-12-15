@@ -332,8 +332,13 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **chess.com in the browser**: a normal fetch works (no CORS problem), so no proxy is needed on the web. On Android, Capacitor's native HTTP handles it (Phase 5).
 - **Recent Games**: tapping a game fills the next card with no link and no chess.com game; if all are full, a card is added. Tapping it again takes it off its card (note and flag stay). Editing a card's link by hand detaches the chess.com game. Requests give up after 30 seconds (Phase 5).
 - **Unknown username**: in a browser chess.com's "no such player" reply can't be read, so it shows as "didn't answer / check the username" rather than a precise message (Phase 5).
-- **Android**: app id `app.chesstrainingplanner`. `.\scripts\build-apk.ps1` builds a debug APK into `apk\`. The app keeps its own data, separate from the phone browser's, until backup/import arrives in Phase 7 (Phase 5).
+- **Android**: app id `app.chesstrainingplanner`. `.\scripts\build-apk.ps1` builds a debug APK into `apk\`. The app keeps its own data, separate from the phone browser's; Backup moves it between them (Phase 5, 7).
 - **History** is a fourth tab with four sections: Sessions, Games, Weights, Log (Phase 6).
   - **Weights**: one filter row (type, date range with 30 days / 90 days / 1 year / All, or From–To) scopes the chart and the entry list. "All" goes back at most two years. The feedback-count table always shows 30 / 90 / all days, as specified.
   - **The chart** shows the weight the scheduler used each day (temporary if active), with the base weight as it was that day. A type's line starts on the day it was created. With all types selected, only types that had weight in the range are drawn. Colours are fixed by the type's place in Settings. Tapping shows that day's values under the chart; "Show as Table" lists the numbers.
   - **Feedback counts**: an item split between types counts for each of them.
+- **Settings and backup** (Phase 7):
+  - The number settings sit in one form under "Weights and Scheduling", saved with one Save button. Limits: threshold and default base weight ≥ 0; points per feedback > 0; decay start 0–3650 and end 1–3650 days, start before end (checked even when decay is off); sessions shown on Plan 1–50; games per Rapid session 1–10. A comma works as the decimal point.
+  - **Save Backup** writes one JSON file with every table (`chess-training-backup-YYYY-MM-DD-HHMM.json`). In a browser it downloads; in the Android app it opens the share sheet (Drive, Gmail, Quick Share…), since the app has no downloads folder.
+  - **Import Backup** checks the file first (right app, not from a newer version, nothing missing), shows what it holds, and asks before replacing everything. The replace is all-or-nothing. Unsaved Done drafts are cleared and the app restarts.
+  - Each device remembers when it last saved a backup and shows it.
