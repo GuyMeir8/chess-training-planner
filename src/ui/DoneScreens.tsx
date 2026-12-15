@@ -12,6 +12,10 @@ import { parseNum } from '../lib/num'
 import { FeedbackList } from './FeedbackForm'
 import { emptyManualEntry, toManualDraft } from '../lib/manualEntry'
 import { ManualEntryFields } from './ManualEntryForm'
+import { forgetAllDrafts, useStoredState } from '../lib/storedState'
+
+/** Unsaved input is remembered per session and per what it is (a switch with Do something else starts fresh). */
+const draftKey = (s: Session) => `${s.id}:${s.kind}:${s.trainingTypeId ?? ''}`
 
 const emptyGame = (): GameDraft => ({ link: '', note: '', flag: false })
 
@@ -45,10 +49,11 @@ function RapidDoneForm({
   onBack: () => void
   onDone: () => void
 }) {
-  const [games, setGames] = useState<GameDraft[]>(() => Array.from({ length: gamesPerSession }, emptyGame))
-  const [ratingText, setRatingText] = useState('')
-  const [summary, setSummary] = useState('')
-  const [feedback, setFeedback] = useState<FeedbackDraft[]>([])
+  const key = draftKey(session)
+  const [games, setGames] = useStoredState<GameDraft[]>(`${key}:games`, () => Array.from({ length: gamesPerSession }, emptyGame))
+  const [ratingText, setRatingText] = useStoredState(`${key}:rating`, '')
+  const [summary, setSummary] = useStoredState(`${key}:summary`, '')
+  const [feedback, setFeedback] = useStoredState<FeedbackDraft[]>(`${key}:feedback`, [])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const active = types.filter((t) => !t.archived)
@@ -69,6 +74,7 @@ function RapidDoneForm({
     setBusy(true)
     try {
       await completeRapidSession(db, session.id, input)
+      forgetAllDrafts()
       onDone()
     } catch (err) {
       setError(String(err))
@@ -132,7 +138,7 @@ function RapidDoneForm({
 
       <h2>Feedback (at least one)</h2>
       <div className="card">
-        <FeedbackList items={feedback} onChange={setFeedback} types={active} gamesCount={games.length} points={points} />
+        <FeedbackList items={feedback} onChange={setFeedback} types={active} gamesCount={games.length} points={points} persistKey={`${key}:fb`} />
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -149,9 +155,10 @@ function RapidDoneForm({
 }
 
 export function TrainingDone({ session, types, onBack, onDone }: { session: Session; types: TrainingType[]; onBack: () => void; onDone: () => void }) {
-  const [note, setNote] = useState('')
-  const [adjust, setAdjust] = useState(false)
-  const [manual, setManual] = useState(() => emptyManualEntry(session.trainingTypeId ? [{ trainingTypeId: session.trainingTypeId, percent: 100 }] : []))
+  const key = draftKey(session)
+  const [note, setNote] = useStoredState(`${key}:note`, '')
+  const [adjust, setAdjust] = useStoredState(`${key}:adjust`, false)
+  const [manual, setManual] = useStoredState(`${key}:manual`, () => emptyManualEntry(session.trainingTypeId ? [{ trainingTypeId: session.trainingTypeId, percent: 100 }] : []))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const active = types.filter((t) => !t.archived)
@@ -165,6 +172,7 @@ export function TrainingDone({ session, types, onBack, onDone }: { session: Sess
     setBusy(true)
     try {
       await completeTrainingSession(db, session.id, note, draft && { points: draft.points, split: draft.split, reason: draft.reason })
+      forgetAllDrafts()
       onDone()
     } catch (err) {
       setError(String(err))

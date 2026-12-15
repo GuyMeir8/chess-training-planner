@@ -5,6 +5,7 @@ import { round, splitError } from '../core/feedback'
 import type { FeedbackDraft } from '../core/feedback'
 import type { TrainingType } from '../core/types'
 import { splitSummary } from '../lib/format'
+import { forgetStored, useStoredState } from '../lib/storedState'
 import { SplitEditor } from './SplitEditor'
 
 const emptyDraft = (): FeedbackDraft => ({ split: [], detail: '', gameIndexes: [] })
@@ -15,20 +16,28 @@ export function FeedbackList({
   types,
   gamesCount,
   points,
+  persistKey,
 }: {
   items: FeedbackDraft[]
   onChange: (items: FeedbackDraft[]) => void
   types: TrainingType[]
   gamesCount: number
   points: number
+  /** When given, the open editor and its half-filled item are remembered (see useStoredState). */
+  persistKey?: string
 }) {
   // null: not editing; -1: adding a new item; i: editing item i.
-  const [editing, setEditing] = useState<number | null>(items.length === 0 ? -1 : null)
+  const [editing, setEditing] = useStoredState<number | null>(persistKey && `${persistKey}:editing`, items.length === 0 ? -1 : null)
+  const itemKey = (i: number) => persistKey && `${persistKey}:item:${i}`
+  const close = () => {
+    if (editing !== null && persistKey) forgetStored(`${persistKey}:item:${editing}`)
+    setEditing(null)
+  }
   const names = new Map(types.map((t) => [t.id, t.name]))
 
   const save = (draft: FeedbackDraft) => {
     onChange(editing === -1 ? [...items, draft] : items.map((x, i) => (i === editing ? draft : x)))
-    setEditing(null)
+    close()
   }
 
   return (
@@ -38,7 +47,7 @@ export function FeedbackList({
       </p>
       {items.map((item, i) =>
         editing === i ? (
-          <FeedbackItemEditor key={i} types={types} gamesCount={gamesCount} initial={item} onSave={save} onCancel={() => setEditing(null)} />
+          <FeedbackItemEditor key={i} types={types} gamesCount={gamesCount} initial={item} storeKey={itemKey(i)} onSave={save} onCancel={close} />
         ) : (
           <div className="item-summary row" key={i}>
             <div className="grow">
@@ -56,7 +65,7 @@ export function FeedbackList({
         ),
       )}
       {editing === -1 ? (
-        <FeedbackItemEditor types={types} gamesCount={gamesCount} initial={emptyDraft()} onSave={save} onCancel={() => setEditing(null)} />
+        <FeedbackItemEditor types={types} gamesCount={gamesCount} initial={emptyDraft()} storeKey={itemKey(-1)} onSave={save} onCancel={close} />
       ) : (
         editing === null && (
           <button type="button" style={{ marginTop: 8 }} onClick={() => setEditing(-1)}>
@@ -72,16 +81,18 @@ function FeedbackItemEditor({
   types,
   gamesCount,
   initial,
+  storeKey,
   onSave,
   onCancel,
 }: {
   types: TrainingType[]
   gamesCount: number
   initial: FeedbackDraft
+  storeKey?: string
   onSave: (d: FeedbackDraft) => void
   onCancel: () => void
 }) {
-  const [draft, setDraft] = useState<FeedbackDraft>(initial)
+  const [draft, setDraft] = useStoredState<FeedbackDraft>(storeKey, initial)
   const [showErrors, setShowErrors] = useState(false)
   const allTriggers = new Set(types.flatMap((t) => t.triggers))
   const single = draft.split.length === 1 ? draft.split[0].trainingTypeId : null
