@@ -32,6 +32,39 @@ const at = (day: number) => new Date(2026, 2, day, 8) // local time, March 2026
 const game = (over = {}) => ({ link: '', note: '', flag: false, ...over })
 
 describe('Rapid Done (§3.4)', () => {
+  it('stores what chess.com filled in, and a flagged chess.com game keeps link, PGN, opponent and result', async () => {
+    const tactics = await byName('Tactics')
+    const s = await getOrCreateTodaySession(db, at(1))
+    const fromSource = {
+      id: 'u1',
+      url: 'https://www.chess.com/game/live/1',
+      pgn: '1. e4 e5',
+      timeControl: '600+5',
+      endTime: '2026-03-01T09:00:00.000Z',
+      opponent: 'Rival',
+      colour: 'black' as const,
+      result: 'loss' as const,
+      myRating: 1590,
+    }
+    await completeRapidSession(
+      db,
+      s.id,
+      {
+        games: [game({ link: fromSource.url, result: 'loss', flag: true, fromSource }), game()],
+        summary: '',
+        ratingAfter: 1590,
+        feedback: [{ split: [{ trainingTypeId: tactics.id, percent: 100 }], detail: '', gameIndexes: [] }],
+      },
+      at(1),
+    )
+    const saved = (await db.sessions.get(s.id))!
+    expect(saved.games![0]).toMatchObject({ source: 'chesscom', link: fromSource.url, pgn: '1. e4 e5', opponent: 'Rival', colour: 'black', myRating: 1590 })
+    expect(saved.games![1]).toMatchObject({ source: 'manual' })
+    expect(saved.ratingAfter).toBe(1590)
+    const [flagged] = await db.flaggedGames.toArray()
+    expect(flagged).toMatchObject({ link: fromSource.url, pgn: '1. e4 e5', opponent: 'Rival', result: 'loss' })
+  })
+
   it('needs at least one feedback item', async () => {
     const s = await getOrCreateTodaySession(db, at(1))
     await expect(completeRapidSession(db, s.id, { games: [game(), game()], summary: '', feedback: [] }, at(1))).rejects.toThrow('at least one')

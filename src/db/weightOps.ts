@@ -4,6 +4,7 @@ import { feedbackEntry, manualEntry, manualEntryError, splitError } from '../cor
 import type { FeedbackDraft, ManualEntryDraft } from '../core/feedback'
 import { applyTypeDraft, newTypeDraftError, planRows, withLastDone } from '../core/plan'
 import type { NewTypeDraft } from '../core/plan'
+import type { RecentGame } from '../games/source'
 import type { FlaggedGame, GameRecord, ScheduleTarget, TemporaryWeight } from '../core/types'
 import { computeWeights, isTemporaryActive } from '../core/weights'
 import { isoDate, isoNow } from '../lib/dates'
@@ -18,6 +19,8 @@ export interface GameDraft {
   result?: 'win' | 'draw' | 'loss'
   note: string
   flag: boolean
+  /** The chess.com game tapped into this card, if any (§3.6). */
+  fromSource?: RecentGame
 }
 
 export interface RapidDoneInput {
@@ -50,11 +53,13 @@ export async function completeRapidSession(db: PlannerDb, sessionId: string, inp
 
     const games: GameRecord[] = []
     for (const [i, g] of input.games.entries()) {
+      const src = g.fromSource
       const record: GameRecord = {
         link: g.link.trim() || undefined,
         result: g.result,
         note: g.note.trim() || undefined,
-        source: 'manual',
+        source: src ? 'chesscom' : 'manual',
+        ...(src && { pgn: src.pgn, opponent: src.opponent, colour: src.colour, myRating: src.myRating, endTime: src.endTime }),
       }
       if (g.flag) {
         const flagged: FlaggedGame = {
@@ -65,6 +70,8 @@ export async function completeRapidSession(db: PlannerDb, sessionId: string, inp
           text: record.note ?? `Rapid game ${i + 1}`,
           link: record.link,
           result: record.result,
+          pgn: record.pgn,
+          opponent: record.opponent,
           status: 'pending',
           analysisNotes: [],
         }

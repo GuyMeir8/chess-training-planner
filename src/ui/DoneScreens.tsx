@@ -13,6 +13,8 @@ import { FeedbackList } from './FeedbackForm'
 import { emptyManualEntry, toManualDraft } from '../lib/manualEntry'
 import { ManualEntryFields } from './ManualEntryForm'
 import { forgetAllDrafts, useStoredState } from '../lib/storedState'
+import { ratingFromCards, toggleRecentGame } from '../lib/assignGames'
+import { RecentGames } from './RecentGames'
 
 /** Unsaved input is remembered per session and per what it is (a switch with Do something else starts fresh). */
 const draftKey = (s: Session) => `${s.id}:${s.kind}:${s.trainingTypeId ?? ''}`
@@ -27,6 +29,7 @@ export function RapidDone({ session, types, onBack, onDone }: { session: Session
       session={session}
       types={types}
       gamesPerSession={settings.rapidGamesPerSession}
+      username={settings.chessComUsername?.trim() || undefined}
       points={settings.pointsPerFeedback}
       onBack={onBack}
       onDone={onDone}
@@ -38,6 +41,7 @@ function RapidDoneForm({
   session,
   types,
   gamesPerSession,
+  username,
   points,
   onBack,
   onDone,
@@ -45,6 +49,7 @@ function RapidDoneForm({
   session: Session
   types: TrainingType[]
   gamesPerSession: number
+  username?: string
   points: number
   onBack: () => void
   onDone: () => void
@@ -58,7 +63,26 @@ function RapidDoneForm({
   const [busy, setBusy] = useState(false)
   const active = types.filter((t) => !t.archived)
 
-  const setGame = (i: number, patch: Partial<GameDraft>) => setGames(games.map((g, k) => (k === i ? { ...g, ...patch } : g)))
+  const setGame = (i: number, patch: Partial<GameDraft>) =>
+    setGames(
+      games.map((g, k) => {
+        if (k !== i) return g
+        const next = { ...g, ...patch }
+        // Editing the link by hand detaches the chess.com game (and its PGN) from this card.
+        if (patch.link !== undefined && g.fromSource && patch.link !== g.fromSource.url) delete next.fromSource
+        return next
+      }),
+    )
+
+  // Recent games from chess.com: since the start of the day this session was picked (§3.6).
+  const since = new Date(session.pickedAt)
+  since.setHours(0, 0, 0, 0)
+  const toggleGame = (g: Parameters<typeof toggleRecentGame>[1]) => {
+    const next = toggleRecentGame(games, g)
+    setGames(next)
+    const rating = ratingFromCards(next)
+    if (rating !== undefined) setRatingText(String(rating))
+  }
 
   const removeGame = (i: number) => {
     setGames(games.filter((_, k) => k !== i))
@@ -88,6 +112,7 @@ function RapidDoneForm({
       <h1>Rapid: Done</h1>
 
       <h2>Games</h2>
+      <RecentGames username={username} since={since} cards={games} onToggle={toggleGame} />
       {games.map((g, i) => (
         <div className="card" key={i}>
           <div className="row spread">
@@ -96,6 +121,12 @@ function RapidDoneForm({
               ✕
             </button>
           </div>
+          {g.fromSource && (
+            <p className="small muted" style={{ marginTop: 0 }}>
+              From chess.com: vs {g.fromSource.opponent}, {g.fromSource.colour}
+              {g.fromSource.pgn ? ', PGN saved' : ''}
+            </p>
+          )}
           <div className="field">
             <label htmlFor={`link${i}`}>Link (optional)</label>
             <input id={`link${i}`} type="url" inputMode="url" placeholder="https://www.chess.com/game/..." value={g.link} onChange={(e) => setGame(i, { link: e.target.value })} />

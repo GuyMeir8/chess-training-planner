@@ -127,6 +127,9 @@ export function SettingsScreen() {
         </div>
       </div>
 
+      <h2>chess.com</h2>
+      <ChessComUsername />
+
       <h2>Session Frame and General Notes</h2>
       <div className="card">
         <div className="list-item">
@@ -304,5 +307,49 @@ function FrameForm({ initial, onClose }: { initial: { start: string; end: string
         </div>
       </div>
     </>
+  )
+}
+
+/** chess.com username (§6): enables Recent Games on the Rapid Done screen (§3.6). */
+function ChessComUsername() {
+  const settings = useLiveQuery(() => db.getConfig('settings'), [])
+  const [text, setText] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  if (!settings) return null
+  const value = text ?? settings.chessComUsername ?? ''
+  const changed = value.trim() !== (settings.chessComUsername ?? '')
+
+  const save = async () => {
+    const latest = (await db.getConfig('settings')) ?? settings
+    const username = value.trim()
+    await db.setConfig('settings', { ...latest, chessComUsername: username || undefined })
+    setText(null)
+    setSaved(true)
+  }
+
+  return (
+    <div className="card">
+      <div className="field">
+        <label htmlFor="chesscom-user">Username (optional)</label>
+        <input
+          id="chesscom-user"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          value={value}
+          onChange={(e) => {
+            setText(e.target.value)
+            setSaved(false)
+          }}
+        />
+      </div>
+      <p className="small muted">Lets the Rapid Done screen list your recent rapid games. Read-only: no password, nothing is posted.</p>
+      <div className="row" style={{ gap: 8 }}>
+        <button className="primary" disabled={!changed} onClick={save}>
+          Save
+        </button>
+        {saved && !changed && <span className="small muted">Saved.</span>}
+      </div>
+    </div>
   )
 }

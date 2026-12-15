@@ -449,3 +449,16 @@ button.danger-solid {
   color: #fff;
   font-weight: 600;
 }
+
+/* Recent chess.com games on Rapid Done. */
+button.recent-game {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+}
+button.recent-game.on {
+  border-color: var(--accent);
+}
