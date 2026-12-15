@@ -329,3 +329,7 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **Today's layout** (after Phase 4, your decision): Done and Switch Session under the session; below them a Deep Analysis card with the "Flagged Games (N Pending)" link, Deep Analysis Instead and Log OTB Game. Its "none pending" stands in for the "no flagged games" hint.
 - **Buttons and headings use title case** ("Switch Session", "Training Types"); small words like "as", "with" stay lower case (after Phase 4, your decision).
 - **Confirmations use an in-app box** instead of the browser's pop-up, so they look the same in the browser, on the phone and in the Android app (after Phase 4).
+- **chess.com in the browser**: a normal fetch works (no CORS problem), so no proxy is needed on the web. On Android, Capacitor's native HTTP handles it (Phase 5).
+- **Recent Games**: tapping a game fills the next card with no link and no chess.com game; if all are full, a card is added. Tapping it again takes it off its card (note and flag stay). Editing a card's link by hand detaches the chess.com game. Requests give up after 30 seconds (Phase 5).
+- **Unknown username**: in a browser chess.com's "no such player" reply can't be read, so it shows as "didn't answer / check the username" rather than a precise message (Phase 5).
+- **Android**: app id `app.chesstrainingplanner`. `.\scripts\build-apk.ps1` builds a debug APK into `apk\`. The app keeps its own data, separate from the phone browser's, until backup/import arrives in Phase 7 (Phase 5).
