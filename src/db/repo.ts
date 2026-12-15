@@ -6,7 +6,7 @@ import { cleanTypeDraft } from '../core/plan'
 import type { TypeDraft } from '../core/plan'
 import { resolveToday } from '../core/today'
 import { DEFAULT_SETTINGS, RAPID } from '../core/types'
-import type { ScheduleTarget, Session, TrainingType } from '../core/types'
+import type { ScheduleTarget, Session } from '../core/types'
 import { isoDate, isoNow } from '../lib/dates'
 import { newId } from '../lib/id'
 import type { PlannerDb } from './db'
@@ -164,15 +164,18 @@ export async function deleteUnusedType(db: PlannerDb, id: string): Promise<void>
 }
 
 /** Moves a type one place up or down among the active types (Settings order, used as a tiebreak). */
-export async function moveType(db: PlannerDb, id: string, direction: -1 | 1): Promise<void> {
+/**
+ * Put the active types in the given order (drag to reorder in Settings). Archived
+ * types keep their places; the active ones reuse the same order numbers, reshuffled.
+ */
+export async function reorderTypes(db: PlannerDb, activeIds: string[]): Promise<void> {
   await db.transaction('rw', db.trainingTypes, async () => {
-    const active = (await db.trainingTypes.toArray()).filter((t) => !t.archived).sort((a, b) => a.order - b.order)
-    const i = active.findIndex((t) => t.id === id)
-    const j = i + direction
-    if (i < 0 || j < 0 || j >= active.length) return
-    const a: TrainingType = active[i]
-    const b: TrainingType = active[j]
-    await db.trainingTypes.update(a.id, { order: b.order })
-    await db.trainingTypes.update(b.id, { order: a.order })
+    const active = (await db.trainingTypes.toArray()).filter((t) => !t.archived)
+    const known = new Set(active.map((t) => t.id))
+    if (activeIds.length !== active.length || !activeIds.every((id) => known.has(id))) {
+      throw new Error('The list of types changed; try again')
+    }
+    const slots = active.map((t) => t.order).sort((a, b) => a - b)
+    await Promise.all(activeIds.map((id, k) => db.trainingTypes.update(id, { order: slots[k] })))
   })
 }

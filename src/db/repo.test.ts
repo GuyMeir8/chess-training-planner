@@ -10,7 +10,7 @@ import {
   deleteUnusedType,
   getOrCreateTodaySession,
   isTypeUsed,
-  moveType,
+  reorderTypes,
   replaceTodayPick,
   setArchived,
   skipSession,
@@ -204,13 +204,16 @@ describe('training types (§3.1)', () => {
     expect(await db.trainingTypes.get(used.id)).toBeDefined()
   })
 
-  it('reorders types up and down', async () => {
-    const opening = await byName('Opening')
-    await moveType(db, opening.id, 1)
-    await moveType(db, opening.id, -1)
-    await moveType(db, opening.id, -1) // already first: no change
-    await moveType(db, opening.id, 1)
-    const names = (await db.trainingTypes.orderBy('order').toArray()).map((t) => t.name)
-    expect(names.slice(0, 3)).toEqual(['Positional', 'Opening', 'Attack'])
+  it('reorders active types by drag, leaving archived ones in place', async () => {
+    const all = await db.trainingTypes.orderBy('order').toArray()
+    const attack = all.find((t) => t.name === 'Attack')!
+    await setArchived(db, attack.id, true)
+    const active = all.filter((t) => t.id !== attack.id)
+    const moved = [active[3], ...active.slice(0, 3), ...active.slice(4)] // drag the 4th to the top
+    await reorderTypes(db, moved.map((t) => t.id))
+    const after = await db.trainingTypes.orderBy('order').toArray()
+    expect(after.filter((t) => !t.archived).map((t) => t.id)).toEqual(moved.map((t) => t.id))
+    expect((await db.trainingTypes.get(attack.id))!.order).toBe(attack.order)
+    await expect(reorderTypes(db, moved.slice(1).map((t) => t.id))).rejects.toThrow()
   })
 })

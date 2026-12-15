@@ -4,10 +4,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import type { Block, TrainingType } from '../core/types'
 import { db } from '../db/db'
-import { deleteUnusedType, moveType, setArchived, updateType, usedTypeIds } from '../db/repo'
+import { deleteUnusedType, reorderTypes, setArchived, updateType, usedTypeIds } from '../db/repo'
 import type { TypeDraft } from '../db/repo'
 import { totalMinutes } from '../lib/blocks'
 import { AddTypeScreen } from './AddTypeScreen'
+import { SortableList } from './SortableList'
 import { BlocksEditor, TextListEditor } from './editors'
 import { WeightControls } from './WeightControls'
 
@@ -58,25 +59,29 @@ export function SettingsScreen() {
       <h1>Settings</h1>
 
       <h2>Training types</h2>
-      <p className="small muted">The order is used as the last tiebreak when two sessions are equally due.</p>
+      <p className="small muted">
+        Hold a type, then drag it to reorder. The order is used as the last tiebreak when two sessions are equally due.
+      </p>
       <div className="card">
-        {active.map((t, i) => (
-          <div className="list-item" key={t.id}>
-            <div className="grow">
-              <div>{t.name}</div>
-              <div className="small muted">
-                {totalMinutes(t.blocks)} min · base weight {t.baseWeight}
+        <SortableList
+          items={active}
+          getId={(t) => t.id}
+          onReorder={(ids) => void reorderTypes(db, ids)}
+          renderItem={(t) => (
+            <div className="list-item">
+              <span className="drag-handle" aria-hidden>
+                ⋮⋮
+              </span>
+              <div className="grow">
+                <div>{t.name}</div>
+                <div className="small muted">
+                  {totalMinutes(t.blocks)} min · base weight {t.baseWeight}
+                </div>
               </div>
+              <button onClick={() => setEditing({ kind: 'type', id: t.id })}>Edit</button>
             </div>
-            <button className="icon" aria-label={`Move ${t.name} up`} disabled={i === 0} onClick={() => moveType(db, t.id, -1)}>
-              ↑
-            </button>
-            <button className="icon" aria-label={`Move ${t.name} down`} disabled={i === active.length - 1} onClick={() => moveType(db, t.id, 1)}>
-              ↓
-            </button>
-            <button onClick={() => setEditing({ kind: 'type', id: t.id })}>Edit</button>
-          </div>
-        ))}
+          )}
+        />
         {active.length === 0 && <p className="muted">No active types. Every session will be Rapid.</p>}
       </div>
       <button className="primary" onClick={() => setEditing({ kind: 'add' })}>

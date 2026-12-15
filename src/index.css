@@ -372,3 +372,29 @@ ol.projection li {
 .refresh-prompt p {
   margin: 0 0 10px;
 }
+
+/* Hold-and-drag reordering (SortableList). */
+.sortable-row {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.sortable-row.sorting {
+  transition: transform 0.15s ease;
+}
+.sortable-row.dragging {
+  transition: none;
+  z-index: 5;
+  background: var(--card);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+}
+.sortable-row:last-child .list-item {
+  border-bottom: none;
+}
+.drag-handle {
+  color: var(--muted);
+  letter-spacing: -3px;
+  padding-right: 4px;
+}
