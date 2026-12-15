@@ -39,7 +39,7 @@ I can add, edit, archive, restore and reorder types from Settings. Adding or res
 - Editable **general notes** shown wherever useful, e.g. "All Rapid games are 10+5, Blitz is 3+2".
 
 ### 3.4 Sessions and feedback
-- **Training session**: one training type. I can mark it done or skipped, and add an optional free-text note ("what I did / how it went"). It doesn't change weights by itself. I *can* attach a manual dated weight entry to it (§4.1), e.g. after a poor session.
+- **Training session**: one training type. I can mark it done, and add an optional free-text note ("what I did / how it went"). It doesn't change weights by itself. I *can* attach a manual dated weight entry to it (§4.1), e.g. after a poor session.
 - **Rapid session**: when I finish it I must log **at least one feedback item** for the session as a whole. The Done screen shows **one card per game**. There are 2 cards by default (setting: games per Rapid session), and I can add or remove a card if I played more or fewer. Each card has these optional fields:
   - link (e.g. a chess.com URL)
   - result (win / draw / loss)
@@ -174,16 +174,17 @@ Every manual change is logged in history with its date, type, old value, new val
 2. **No repeats**: if the pick is a training type that equals the previous training-or-Rapid session, choose the best other included training type instead, if one exists. Rapid is never swapped out by this rule.
 3. **Rapid guarantee**: if neither of the last 2 completed training-or-Rapid sessions was Rapid, the pick is Rapid, overriding steps 1–2. Skip this rule until there are at least 2 sessions in history.
 
-### 5.4 Today, overrides and skips
+### 5.4 Today, overrides and refresh
 - The **Today** screen shows:
   - the frame's start part
   - the pick's blocks with minutes and total
   - the pick's description
   - the frame's end part
-- **Freeze**: once Today's pick is shown, it's stored and stays fixed until I mark it done or skipped. Feedback logged in the meantime doesn't change it.
+- **Freeze**: once Today's pick is shown, it's stored and stays fixed until I mark it done. Feedback logged in the meantime doesn't change it by itself (see Refresh).
 - **Done**: records the session. Rapid opens the feedback form first.
-- **Skip**: isn't counted as a session. A fresh pick is computed next time. Days are a queue, not a calendar.
-- **Do something else**: replace today's pick with any type or Rapid. It counts like any other session.
+- **No Skip button**: days are a queue, not a calendar, so a day I don't train simply leaves today's pick waiting.
+- **Refresh**: when a weight change means the scheduler would now pick something else than the frozen pick, a prompt appears on whatever screen I'm on: "Your next optimal session has changed: X instead of Y. Refresh today's session?" with **Refresh** and **Keep Y**. It only appears when the pick really differs, never when I chose today's session myself with Do something else, and never for a queued Deep Analysis.
+- **Do something else**: replace today's pick with any type or Rapid. When done, it counts for the new choice.
 - **Deep analysis instead** / **Log OTB game**: see §3.5. A queued Deep Analysis is shown before the scheduler's pick.
 
 ### 5.5 Projection
@@ -241,7 +242,7 @@ If the implementation produces different sequences, check the rules in §5.3 fir
 Changes apply immediately to the next pick and the projection. They never change a pick that's already frozen on Today.
 
 ## 7. Screens
-1. **Today**: as in §5.4, with Done / Skip / Do something else / Deep analysis instead / Log OTB game.
+1. **Today**: as in §5.4, with Done / Do something else / Deep analysis instead / Log OTB game.
 2. **Plan**:
    - the projected next K sessions
    - for every type: its weight (split into base, feedback and manual), target share, ideal interval ("every ~N sessions"), editable sessions-since-last-done, score, and "not scheduled" if it's below the threshold
@@ -318,4 +319,4 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **"Last done" edits** store the old value for the history log (`LastDoneOverride.oldValue`) (Phase 3).
 - **The projection** starts with the pick frozen on Today, if there is one (Phase 3).
 - **"Do something else"** counts for the type you chose, not the original pick. The no-repeat rule only limits the scheduler, so you can choose the same type by hand two sessions in a row, for example to finish a chapter (after Phase 3).
-- **Undo skip**: right after a skip, "Undo skip" makes the same session today's pick again. It's offered only until the next pick is made (after Phase 3).
+- **Skip removed, Refresh added** (after Phase 3, your decision): Skip only re-picked with the current weights, so it was replaced by the Refresh prompt in §5.4. "Keep" hides the prompt until the next change that alters the pick. Refresh keeps the same session record and replaces its target and snapshot. The `skipped` status stays in the data model, unused for now.

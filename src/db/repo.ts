@@ -71,16 +71,16 @@ export async function skipSession(db: PlannerDb, id: string, now = new Date()): 
 }
 
 /**
- * Undo a skip: the skipped session becomes today's frozen pick again. Only allowed
- * while no newer pick has been made, so the queue is never out of order.
+ * Refresh: weights changed after today's pick was frozen, so pick again with the
+ * current numbers. Same session record, new target and snapshot.
  */
-export async function undoSkip(db: PlannerDb, id: string): Promise<void> {
-  await db.transaction('rw', db.sessions, async () => {
+export async function repickToday(db: PlannerDb, id: string, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
     const s = await db.sessions.get(id)
-    if (!s || s.status !== 'skipped') throw new Error('That session is not skipped')
-    const open = await db.sessions.where('status').anyOf('pending', 'queued').count()
-    if (open > 0) throw new Error('A newer session has already been picked')
-    await db.sessions.update(id, { status: 'pending', completedAt: undefined })
+    if (!s || s.status !== 'pending') throw new Error('Today\'s session is no longer open')
+    const data = await loadPlannerData(db)
+    const { pick, snapshot } = pickForDate(data, isoDate(now))
+    await db.sessions.update(id, { ...targetFields(pick), snapshot, pickedAt: isoNow(now), wasOverride: false })
   })
 }
 

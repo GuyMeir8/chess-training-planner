@@ -353,3 +353,22 @@ ol.projection li {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+
+/* Refresh prompt: floats just above the tab bar on every screen. */
+.refresh-prompt {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+}
+.refresh-prompt p {
+  margin: 0 0 10px;
+}

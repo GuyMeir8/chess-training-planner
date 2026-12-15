@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
 import { PlanScreen } from './ui/PlanScreen'
+import { RefreshPrompt } from './ui/RefreshPrompt'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { TodayScreen } from './ui/TodayScreen'
 
@@ -27,6 +28,7 @@ export default function App() {
         {ready && tab === 'plan' && <PlanScreen />}
         {ready && tab === 'settings' && <SettingsScreen />}
       </main>
+      {ready && <RefreshPrompt />}
       <nav className="tabs">
         <button aria-current={tab === 'today' ? 'page' : undefined} onClick={() => setTab('today')}>
           Today

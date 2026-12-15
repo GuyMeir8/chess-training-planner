@@ -1,6 +1,7 @@
 // Data layer tests, run against an in-memory IndexedDB.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { stalePick } from '../core/planner'
 import { RAPID } from '../core/types'
 import { PlannerDb } from './db'
 import {
@@ -13,7 +14,8 @@ import {
   replaceTodayPick,
   setArchived,
   skipSession,
-  undoSkip,
+  repickToday,
+  loadPlannerData,
   updateType,
 } from './repo'
 import { ensureSeeded } from './seed'
@@ -111,23 +113,31 @@ describe('Today (§5.4)', () => {
   })
 })
 
-describe('undo skip and repeated manual choices', () => {
-  it('undo skip makes the same session today\'s pick again', async () => {
-    const s1 = await getOrCreateTodaySession(db, day(1))
-    await skipSession(db, s1.id, day(1))
-    await undoSkip(db, s1.id)
-    const restored = (await db.sessions.get(s1.id))!
-    expect(restored.status).toBe('pending')
-    expect(restored.completedAt).toBeUndefined()
-    const again = await getOrCreateTodaySession(db, day(1))
-    expect(again.id).toBe(s1.id)
+describe('refresh after weight changes, and repeated manual choices', () => {
+  it('flags a frozen pick that the current weights would no longer make, and re-picks it', async () => {
+    const tactics = await byName('Tactics')
+    const s1 = await getOrCreateTodaySession(db, day(1)) // Rapid: no type has weight yet
+    await completeSession(db, s1.id, undefined, day(1))
+    const s2 = await getOrCreateTodaySession(db, day(2)) // Rapid again, still nothing included
+    expect(s2.kind).toBe('rapid')
+    expect(stalePick(await loadPlannerData(db), '2026-01-02')).toBeNull()
+
+    await updateType(db, tactics.id, { ...tactics, baseWeight: 3 })
+    const stale = stalePick(await loadPlannerData(db), '2026-01-02')
+    expect(stale).toMatchObject({ current: RAPID, fresh: tactics.id })
+
+    await repickToday(db, s2.id, day(2))
+    expect(await db.sessions.get(s2.id)).toMatchObject({ status: 'pending', kind: 'training', trainingTypeId: tactics.id })
+    expect(stalePick(await loadPlannerData(db), '2026-01-02')).toBeNull()
   })
 
-  it('undo skip is refused once a newer pick exists', async () => {
+  it('never second-guesses a session you chose yourself', async () => {
+    const tactics = await byName('Tactics')
+    const positional = await byName('Positional')
     const s1 = await getOrCreateTodaySession(db, day(1))
-    await skipSession(db, s1.id, day(1))
-    await getOrCreateTodaySession(db, day(2))
-    await expect(undoSkip(db, s1.id)).rejects.toThrow()
+    await replaceTodayPick(db, s1.id, positional.id)
+    await updateType(db, tactics.id, { ...tactics, baseWeight: 3 })
+    expect(stalePick(await loadPlannerData(db), '2026-01-01')).toBeNull()
   })
 
   it('the same type can be chosen by hand two sessions in a row, and both count for it', async () => {
