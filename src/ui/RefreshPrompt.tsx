@@ -32,7 +32,7 @@ export function RefreshPrompt() {
         </p>
         <div className="actions">
           <button
-            className="primary wide"
+            className="primary"
             disabled={busy}
             onClick={() => {
               setBusy(true)
