@@ -56,7 +56,7 @@ export function SplitEditor({ types, value, onChange }: { types: NamedType[]; va
       <div className="row spread">
         {value.length < types.length ? (
           <button type="button" onClick={addRow}>
-            + Split with another type
+            + Split with Another Type
           </button>
         ) : (
           <span />

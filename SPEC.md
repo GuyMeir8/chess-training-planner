@@ -61,15 +61,15 @@ For analysing important games properly, e.g. a weekly OTB classical game played 
 - **Never picked by the scheduler.** It has no weight, no target, no interval, and isn't in feedback splits or the threshold.
 - **Flagged games backlog**: a list of games waiting for deep analysis. Games get on it in two ways:
   - ticking "Flag for deep analysis" on a game in the Rapid feedback form
-  - a **Log OTB game** button (on Today and Plan). **Minimal**: one free-text field (e.g. "R3 vs Cohen, lost. Look at the move-25 sacrifice"), any length. The date is filled in automatically and editable. The game is flagged when saved. The aim is 20 seconds on a tired evening.
+  - a **Log OTB Game** button (on Today and Plan). **Minimal**: one free-text field (e.g. "R3 vs Cohen, lost. Look at the move-25 sacrifice"), any length. The date is filled in automatically and editable. The game is flagged when saved. The aim is 20 seconds on a tired evening.
 
   A flagged Rapid game goes on the list with its card's note and link (if I entered one) as its text, plus the session date. The app doesn't fetch games by itself; the link is only there if I pasted it.
 
   Each flagged game has a status: pending / partly analysed / analysed.
-- **Pending games are always one tap away.** Today shows a "Flagged games (N pending)" link under the day's pick. It opens the list: each game's text and date, oldest first. I look through it and decide whether there's enough material to do Deep Analysis today.
+- **Pending games are always one tap away.** Today shows a "Flagged Games (N Pending)" link under the day's pick. It opens the list: each game's text and date, oldest first. I look through it and decide whether there's enough material to do Deep Analysis today.
 - **Starting one**, all manual:
-  - **On Today**: a "Deep analysis instead" button replaces today's frozen pick. The displaced pick isn't recorded, so it stays due.
-  - **On Plan**: a "Deep analysis next" button queues one. It becomes the next thing Today shows, before the scheduler's pick. Each press queues one more. Queued ones can be cancelled, and the projection shows them.
+  - **On Today**: a "Deep Analysis Instead" button replaces today's frozen pick. The displaced pick isn't recorded, so it stays due.
+  - **On Plan**: a "Deep Analysis Next" button queues one. It becomes the next thing Today shows, before the scheduler's pick. Each press queues one more. Queued ones can be cancelled, and the projection shows them.
   - The buttons work even with an empty backlog, but show "no flagged games" as a hint.
 - **Finishing one (Done)**:
   - choose which flagged games I worked on and set their status
@@ -183,9 +183,9 @@ Every manual change is logged in history with its date, type, old value, new val
 - **Freeze**: once Today's pick is shown, it's stored and stays fixed until I mark it done. Feedback logged in the meantime doesn't change it by itself (see Refresh).
 - **Done**: records the session. Rapid opens the feedback form first.
 - **No Skip button**: days are a queue, not a calendar, so a day I don't train simply leaves today's pick waiting.
-- **Refresh**: when a weight change means the scheduler would now pick something else than the frozen pick, a prompt appears on whatever screen I'm on: "Your next optimal session has changed: X instead of Y. Refresh today's session?" with **Refresh** and **Keep Y**. It only appears when the pick really differs, never when I chose today's session myself with Switch session, and never for a queued Deep Analysis.
-- **Switch session** (was "Do something else"): replace today's pick with any type or Rapid. When done, it counts for the new choice. Deep Analysis is also on this list, as a shortcut for "Deep analysis instead".
-- **Deep analysis instead** / **Log OTB game**: see §3.5. A queued Deep Analysis is shown before the scheduler's pick.
+- **Refresh**: when a weight change means the scheduler would now pick something else than the frozen pick, a prompt appears on whatever screen I'm on: "Your next optimal session has changed: X instead of Y. Refresh today's session?" with **Refresh** and **Keep Y**. It only appears when the pick really differs, never when I chose today's session myself with Switch Session, and never for a queued Deep Analysis.
+- **Switch Session** (was "Do something else"): replace today's pick with any type or Rapid. When done, it counts for the new choice. Deep Analysis is also on this list, as a shortcut for "Deep Analysis Instead".
+- **Deep Analysis Instead** / **Log OTB Game**: see §3.5. A queued Deep Analysis is shown before the scheduler's pick.
 
 ### 5.5 Projection
 - The Plan screen shows the **next K sessions** (setting, default 10). To get them, run the scheduler forward, assuming each projected session gets done and weights stay as they are today.
@@ -242,7 +242,7 @@ If the implementation produces different sequences, check the rules in §5.3 fir
 Changes apply immediately to the next pick and the projection. They never change a pick that's already frozen on Today.
 
 ## 7. Screens
-1. **Today**: as in §5.4, with Done / Switch session, and a **Deep Analysis** card holding the flagged games link, Deep analysis instead and Log OTB game.
+1. **Today**: as in §5.4, with Done / Switch Session, and a **Deep Analysis** card holding the flagged games link, Deep Analysis Instead and Log OTB Game.
 2. **Plan**:
    - the projected next K sessions
    - for every type: its weight (split into base, feedback and manual), target share, ideal interval ("every ~N sessions"), editable sessions-since-last-done, score, and "not scheduled" if it's below the threshold
@@ -293,7 +293,7 @@ Session frame: start "5 minutes for SRS", end "Record the results and thoughts".
 1. **Core logic + tests**: weights, decay, targets, scores, the picker and the projection, as pure TypeScript, with the unit tests from §5.7. No UI yet.
 2. **Foundation UI**: training-type management (blocks, triggers), seed data, Today, local persistence.
 3. **Feedback loop**: the Rapid feedback form with triggers and splits, manual weight changes, the Plan screen, the Add type screen.
-4. **Deep Analysis**: flagged games, Log OTB game, queue/replace buttons, the Done flow (§3.5).
+4. **Deep Analysis**: flagged games, Log OTB Game, queue/replace buttons, the Done flow (§3.5).
 5. **chess.com auto-fill** (§3.6). Make a quick Android build at this point just to test the fetch on the phone, because CORS behaves differently on web and Android. Full Android work is still phase 8.
 6. **History**: logs, filters, weight-over-time chart.
 7. **Settings and backup**: all of §6, JSON export/import.
@@ -318,12 +318,13 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
 - **Restoring a type** doesn't require a new starting weight, because its old feedback may still count (Phase 3).
 - **"Last done" edits** store the old value for the history log (`LastDoneOverride.oldValue`) (Phase 3).
 - **The projection** starts with the pick frozen on Today, if there is one (Phase 3).
-- **"Switch session"** counts for the type you chose, not the original pick. The no-repeat rule only limits the scheduler, so you can choose the same type by hand two sessions in a row, for example to finish a chapter (after Phase 3).
+- **"Switch Session"** counts for the type you chose, not the original pick. The no-repeat rule only limits the scheduler, so you can choose the same type by hand two sessions in a row, for example to finish a chapter (after Phase 3).
 - **Skip removed, Refresh added** (after Phase 3, your decision): Skip only re-picked with the current weights, so it was replaced by the Refresh prompt in §5.4. "Keep" hides the prompt until the next change that alters the pick. Refresh keeps the same session record and replaces its target and snapshot. The `skipped` status stays in the data model, unused for now.
-- **Unsaved Done input is remembered** (after Phase 3): if I open Done, type, and go Back (or switch tabs or reload), the form comes back as I left it, including a half-filled feedback item. It's kept in the browser's local storage, separate from the real data, and cleared when the session is saved. Switching the session with Switch session starts a fresh form.
-- **"Flagged games (N pending)"** counts games still waiting: pending and partly analysed. The list shows those, oldest first; analysed games will be in History (Phase 4).
+- **Unsaved Done input is remembered** (after Phase 3): if I open Done, type, and go Back (or switch tabs or reload), the form comes back as I left it, including a half-filled feedback item. It's kept in the browser's local storage, separate from the real data, and cleared when the session is saved. Switching the session with Switch Session starts a fresh form.
+- **"Flagged Games (N Pending)"** counts games still waiting: pending and partly analysed. The list shows those, oldest first; analysed games will be in History (Phase 4).
 - **A flagged game can be edited** (text, date) **or removed** (flagged by mistake). Removing isn't offered once it has analysis notes. A removed Rapid game stays in its session, just unflagged (Phase 4).
-- **On a Deep Analysis, Today offers Done, "Cancel deep analysis" and Log OTB game.** Cancelling removes it unrecorded and Today goes back to the scheduler (Phase 4).
+- **On a Deep Analysis, Today offers Done, "Cancel Deep Analysis" and Log OTB Game.** Cancelling removes it unrecorded and Today goes back to the scheduler (Phase 4).
 - **Deep Analysis Done**: a game ticked as worked on defaults to "analysed", with a choice of "partly analysed". Games, notes and feedback are all optional, so a session can be saved empty (Phase 4).
 - **The projection** shows queued Deep Analyses first, each with Cancel. While any are queued, the pick frozen on Today isn't shown as fixed, because it will be displaced and picked again afresh (Phase 4).
-- **Today's layout** (after Phase 4, your decision): Done and Switch session under the session; below them a Deep Analysis card with the "Flagged games (N pending)" link, Deep analysis instead and Log OTB game. Its "none pending" stands in for the "no flagged games" hint.
+- **Today's layout** (after Phase 4, your decision): Done and Switch Session under the session; below them a Deep Analysis card with the "Flagged Games (N Pending)" link, Deep Analysis Instead and Log OTB Game. Its "none pending" stands in for the "no flagged games" hint.
+- **Button labels use title case** ("Switch Session", "Save as Done"); small words like "as", "with" stay lower case (after Phase 4, your decision).

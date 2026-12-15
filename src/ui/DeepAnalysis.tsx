@@ -47,7 +47,7 @@ export function LogOtbForm({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="card">
-      <h3>Log OTB game</h3>
+      <h3>Log OTB Game</h3>
       <div className="field">
         <label htmlFor="otb-text">The game, and what to look at</label>
         <textarea
@@ -135,7 +135,7 @@ export function FlaggedGamesScreen({ onBack }: { onBack: () => void }) {
         <LogOtbForm onClose={() => setLogging(false)} />
       ) : (
         <button style={{ marginBottom: 12 }} onClick={() => setLogging(true)}>
-          + Log OTB game
+          + Log OTB Game
         </button>
       )}
 
@@ -266,7 +266,7 @@ export function DeepAnalysisDone({
                   <label>Status after this session</label>
                   <div className="seg-group">
                     <button type="button" className={`seg ${pick.status === 'partial' ? 'on' : ''}`} onClick={() => setPick(g.id, { status: 'partial' })}>
-                      Partly analysed
+                      Partly Analysed
                     </button>
                     <button type="button" className={`seg ${pick.status === 'analysed' ? 'on' : ''}`} onClick={() => setPick(g.id, { status: 'analysed' })}>
                       Analysed
@@ -309,7 +309,7 @@ export function DeepAnalysisDone({
           Back
         </button>
         <button type="button" className="primary" disabled={busy} onClick={save}>
-          Save as done
+          Save as Done
         </button>
       </div>
     </>

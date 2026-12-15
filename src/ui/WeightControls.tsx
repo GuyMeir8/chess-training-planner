@@ -33,7 +33,7 @@ export function WeightControls({ typeId, showBase = true }: { typeId: string; sh
             Temporary weight {round(row.temporary.value)} until {row.temporary.endsAt} (computed weight {round(w.computed)})
           </span>
           <button type="button" onClick={() => endTemporaryWeight(db, row.temporary!.id)}>
-            End now
+            End Now
           </button>
         </div>
       )}
@@ -41,14 +41,14 @@ export function WeightControls({ typeId, showBase = true }: { typeId: string; sh
       {open === null && (
         <div className="chips" style={{ marginTop: 8 }}>
           <button type="button" className="chip" onClick={() => setOpen('manual')}>
-            + Manual entry
+            + Manual Entry
           </button>
           <button type="button" className="chip" onClick={() => setOpen('temporary')}>
-            Temporary weight
+            Temporary Weight
           </button>
           {showBase && (
             <button type="button" className="chip" onClick={() => setOpen('base')}>
-              Base weight
+              Base Weight
             </button>
           )}
         </div>

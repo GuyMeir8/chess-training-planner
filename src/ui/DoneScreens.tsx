@@ -121,7 +121,7 @@ function RapidDoneForm({
         </div>
       ))}
       <button type="button" onClick={() => setGames([...games, emptyGame()])}>
-        + Add game
+        + Add Game
       </button>
 
       <h2>Session</h2>
@@ -147,7 +147,7 @@ function RapidDoneForm({
           Back
         </button>
         <button type="button" className="primary" disabled={busy || feedback.length === 0} onClick={save}>
-          Save as done
+          Save as Done
         </button>
       </div>
     </>
@@ -202,7 +202,7 @@ export function TrainingDone({ session, types, onBack, onDone }: { session: Sess
           Back
         </button>
         <button type="button" className="primary" disabled={busy} onClick={save}>
-          Save as done
+          Save as Done
         </button>
       </div>
     </div>

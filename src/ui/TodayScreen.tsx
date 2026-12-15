@@ -53,7 +53,7 @@ export function TodayScreen() {
         <div className="card">
           <p>Session recorded. Well done.</p>
           <button className="primary" onClick={() => setFinished(false)}>
-            Show next session
+            Show Next Session
           </button>
         </div>
       </>
@@ -236,11 +236,11 @@ function Actions({
               }
             }}
           >
-            Cancel deep analysis
+            Cancel Deep Analysis
           </button>
         ) : (
           <button className="wide" onClick={() => setMode('other')}>
-            Switch session
+            Switch Session
           </button>
         )}
       </div>
@@ -278,16 +278,16 @@ function DeepAnalysisCard({
     <div className="card">
       <div className="label">Deep Analysis</div>
       <button className="linklike" onClick={onOpenFlagged}>
-        Flagged games ({count === 0 ? 'none' : count} pending) ›
+        Flagged Games ({count === 0 ? 'None' : count} Pending) ›
       </button>
       <div className="actions">
         {onStart && (
           <button disabled={busy} onClick={onStart}>
-            Deep analysis instead
+            Deep Analysis Instead
           </button>
         )}
         <button className={onStart ? undefined : 'wide'} onClick={onLog}>
-          Log OTB game
+          Log OTB Game
         </button>
       </div>
     </div>

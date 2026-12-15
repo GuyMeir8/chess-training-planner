@@ -63,8 +63,8 @@ export function PlanScreen() {
         <LogOtbForm onClose={() => setLoggingOtb(false)} />
       ) : (
         <div className="actions" style={{ marginBottom: waiting?.length === 0 ? 4 : 12 }}>
-          <button onClick={() => void queueDeepAnalysis(db)}>Deep analysis next</button>
-          <button onClick={() => setLoggingOtb(true)}>Log OTB game</button>
+          <button onClick={() => void queueDeepAnalysis(db)}>Deep Analysis Next</button>
+          <button onClick={() => setLoggingOtb(true)}>Log OTB Game</button>
         </div>
       )}
       {!loggingOtb && waiting?.length === 0 && (
@@ -87,7 +87,7 @@ export function PlanScreen() {
         </div>
       ) : (
         <button type="button" onClick={() => setAddingEntry(true)} disabled={active.length === 0}>
-          + Manual weight entry (any split)
+          + Manual Weight Entry (Any Split)
         </button>
       )}
 
@@ -135,12 +135,12 @@ export function PlanScreen() {
             <div className="chips" style={{ marginTop: 8 }}>
               {row.included && (
                 <button type="button" className="chip" disabled={editing !== null} onClick={() => setEditing({ id: row.id, text: String(round(row.since!)) })}>
-                  Edit "since last done"
+                  Edit "Since Last Done"
                 </button>
               )}
               {row.id !== RAPID && (
                 <button type="button" className="chip" onClick={() => setExpanded(expanded === row.id ? null : row.id)}>
-                  {expanded === row.id ? 'Hide weight controls' : 'Change weight'}
+                  {expanded === row.id ? 'Hide Weight Controls' : 'Change Weight'}
                 </button>
               )}
             </div>

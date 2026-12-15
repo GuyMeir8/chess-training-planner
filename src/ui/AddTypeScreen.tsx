@@ -120,7 +120,7 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
         </div>
         <div className="field">
           <label>Comes up when</label>
-          <TextListEditor items={triggers} onChange={setTriggers} placeholder="e.g. Missed a study-like win" addLabel="+ Add trigger" />
+          <TextListEditor items={triggers} onChange={setTriggers} placeholder="e.g. Missed a study-like win" addLabel="+ Add Trigger" />
         </div>
         <div className="field">
           <label htmlFor="desc">Description (optional)</label>
@@ -213,7 +213,7 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
           Cancel
         </button>
         <button type="button" className="primary" disabled={error !== null} onClick={save}>
-          {existing ? 'Restore' : 'Add type'}
+          {existing ? 'Restore' : 'Add Type'}
         </button>
       </div>
     </>

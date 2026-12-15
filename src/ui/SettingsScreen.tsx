@@ -85,7 +85,7 @@ export function SettingsScreen() {
         {active.length === 0 && <p className="muted">No active types. Every session will be Rapid.</p>}
       </div>
       <button className="primary" onClick={() => setEditing({ kind: 'add' })}>
-        + Add type
+        + Add Type
       </button>
 
       {archived.length > 0 && (
@@ -175,7 +175,7 @@ function TypeEditor({ existing, onClose }: { existing: TrainingType; onClose: ()
         </div>
         <div className="field">
           <label>Comes up when</label>
-          <TextListEditor items={draft.triggers} onChange={(triggers) => set({ triggers })} placeholder="e.g. Failed to see a winning tactic" addLabel="+ Add trigger" />
+          <TextListEditor items={draft.triggers} onChange={(triggers) => set({ triggers })} placeholder="e.g. Failed to see a winning tactic" addLabel="+ Add Trigger" />
         </div>
         <div className="field">
           <label htmlFor="desc">Description (optional)</label>

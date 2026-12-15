@@ -78,7 +78,7 @@ export function ManualEntryForm({
           Cancel
         </button>
         <button type="button" className="primary" onClick={save}>
-          Add entry
+          Add Entry
         </button>
       </div>
     </div>

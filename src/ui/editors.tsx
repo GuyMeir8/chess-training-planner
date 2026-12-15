@@ -59,7 +59,7 @@ export function BlocksEditor({ blocks, onChange }: { blocks: Block[]; onChange: 
       ))}
       <div className="row spread">
         <button type="button" onClick={() => onChange([...blocks, { minutes: 10, activity: '' }])}>
-          + Add block
+          + Add Block
         </button>
         <span className="total">Total {totalMinutes(blocks)} min</span>
       </div>

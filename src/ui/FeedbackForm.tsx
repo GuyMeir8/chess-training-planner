@@ -72,7 +72,7 @@ export function FeedbackList({
       ) : (
         editing === null && (
           <button type="button" style={{ marginTop: 8 }} onClick={() => setEditing(-1)}>
-            + Add feedback item
+            + Add Feedback Item
           </button>
         )
       )}
@@ -170,7 +170,7 @@ function FeedbackItemEditor({
             onSave({ ...draft, gameIndexes: draft.gameIndexes.filter((g) => g < gamesCount) })
           }}
         >
-          Save item
+          Save Item
         </button>
       </div>
     </div>
