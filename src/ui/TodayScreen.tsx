@@ -189,7 +189,9 @@ function Actions({
       <button className="primary wide" onClick={() => (session.kind === 'rapid' ? onRapidDone() : setMode('done'))}>
         Done
       </button>
-      <button onClick={() => setMode('other')}>Do something else</button>
+      <button className="wide" onClick={() => setMode('other')}>
+        Do something else
+      </button>
     </div>
   )
 }
