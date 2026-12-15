@@ -92,7 +92,7 @@ function EarlierNotes({ game }: { game: FlaggedGame }) {
   if (game.analysisNotes.length === 0) return null
   return (
     <details className="small">
-      <summary>Earlier analysis notes ({game.analysisNotes.length})</summary>
+      <summary>Earlier Analysis Notes ({game.analysisNotes.length})</summary>
       {game.analysisNotes.map((n, i) => (
         <div key={i} style={{ marginTop: 6 }}>
           <div className="muted">{n.date}</div>
@@ -135,7 +135,7 @@ export function FlaggedGamesScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <h1>Flagged games</h1>
+      <h1>Flagged Games</h1>
       <p className="small muted">Waiting for deep analysis, oldest first. Analysed games will be in History.</p>
 
       {logging ? (
@@ -251,9 +251,9 @@ export function DeepAnalysisDone({
 
   return (
     <>
-      <h1>Deep Analysis: done</h1>
+      <h1>Deep Analysis: Done</h1>
 
-      <h2>Games I worked on</h2>
+      <h2>Games I Worked On</h2>
       {games.length === 0 && <p className="muted">No flagged games. You can still save, with or without feedback.</p>}
       {games.map((g) => {
         const pick = pickOf(g.id)
@@ -296,7 +296,7 @@ export function DeepAnalysisDone({
         )
       })}
 
-      <h2>Feedback (optional)</h2>
+      <h2>Feedback (Optional)</h2>
       <div className="card">
         <p className="small muted">Adjust weights from what the analysis showed. Dated today.</p>
         <FeedbackList

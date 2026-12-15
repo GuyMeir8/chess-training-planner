@@ -113,7 +113,7 @@ function FeedbackItemEditor({
 
   return (
     <div className="card preview">
-      <h3>What do I most need to improve?</h3>
+      <h3>What Do I Most Need to Improve?</h3>
       <p className="small muted">Tap what happened. That gives 100% to its type.</p>
       {types.map((t) => (
         <div className="type-triggers" key={t.id}>

@@ -80,9 +80,9 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
 
   return (
     <>
-      <h1>{existing ? `Restore ${existing.name}` : 'Add type'}</h1>
+      <h1>{existing ? `Restore ${existing.name}` : 'Add Type'}</h1>
 
-      <h2>Current sessions</h2>
+      <h2>Current Sessions</h2>
       <div className="card">
         <table className="scores">
           <thead>
@@ -108,7 +108,7 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
         </table>
       </div>
 
-      <h2>The type</h2>
+      <h2>The Type</h2>
       <div className="card">
         <div className="field">
           <label htmlFor="name">Name</label>
@@ -128,7 +128,7 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
         </div>
       </div>
 
-      <h2>Starting weight</h2>
+      <h2>Starting Weight</h2>
       <div className="card">
         <p className="small muted">{existing ? 'Its old feedback still counts (with decay). Add more if you like.' : 'A base weight, a manual entry, or both.'}</p>
         <div className="field">
@@ -167,7 +167,7 @@ function AddTypeForm({ data, existing, onClose }: { data: PlannerData; existing?
         )}
       </div>
 
-      <h2>Starting point</h2>
+      <h2>Starting Point</h2>
       <div className="card">
         <label className="check">
           <input type="radio" name="start" checked={startKind === 'dueNow'} onChange={() => setStartKind('dueNow')} />

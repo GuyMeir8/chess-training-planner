@@ -99,7 +99,7 @@ function TemporaryForm({ typeId, onClose }: { typeId: string; onClose: () => voi
   }
   return (
     <div className="inline-form">
-      <h3>Temporary weight</h3>
+      <h3>Temporary Weight</h3>
       <p className="small muted">Replaces the computed weight until the end date (inclusive). You can end it early.</p>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div className="field">
@@ -135,7 +135,7 @@ function BaseForm({ typeId, current, onClose }: { typeId: string; current: numbe
   }
   return (
     <div className="inline-form">
-      <h3>Base weight</h3>
+      <h3>Base Weight</h3>
       <p className="small muted">Permanent, never decays, applies from now until you change it again.</p>
       <input className="num" inputMode="decimal" aria-label="Base weight" value={text} onChange={(e) => setText(e.target.value)} />
       {error && <p className="error">{error}</p>}

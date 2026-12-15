@@ -70,7 +70,7 @@ export function ManualEntryForm({
   }
   return (
     <div className="inline-form">
-      <h3>Manual weight entry</h3>
+      <h3>Manual Weight Entry</h3>
       <ManualEntryFields types={types} value={value} onChange={setValue} />
       {error && <p className="error">{error}</p>}
       <div className="actions">

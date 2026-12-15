@@ -52,7 +52,7 @@ export function PlanScreen() {
 
       <div className={`card ${previewing ? 'preview' : ''}`}>
         <div className="row spread">
-          <h3>Next {projection.length} sessions</h3>
+          <h3>Next {projection.length} Sessions</h3>
           {previewing && <span className="badge">preview</span>}
         </div>
         <ProjectionList projection={projection} names={names} onCancelQueued={(id) => void cancelDeepAnalysis(db, id)} />

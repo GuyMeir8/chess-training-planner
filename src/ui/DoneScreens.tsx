@@ -85,7 +85,7 @@ function RapidDoneForm({
 
   return (
     <>
-      <h1>Rapid: done</h1>
+      <h1>Rapid: Done</h1>
 
       <h2>Games</h2>
       {games.map((g, i) => (
@@ -136,7 +136,7 @@ function RapidDoneForm({
         </div>
       </div>
 
-      <h2>Feedback (at least one)</h2>
+      <h2>Feedback (At Least One)</h2>
       <div className="card">
         <FeedbackList items={feedback} onChange={setFeedback} types={active} gamesCount={games.length} points={points} persistKey={`${key}:fb`} />
       </div>

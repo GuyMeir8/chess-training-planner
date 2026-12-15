@@ -107,7 +107,7 @@ export function TodayScreen() {
 
       {frame.generalNotes && (
         <div className="card">
-          <div className="label">General notes</div>
+          <div className="label">General Notes</div>
           <div className="pre small">{frame.generalNotes}</div>
         </div>
       )}
@@ -141,7 +141,7 @@ function PickCard({ session, types }: { session: Session; types: TrainingType[] 
   return (
     <div className="card">
       <div className="row spread">
-        <div className="label">Today's session</div>
+        <div className="label">Today's Session</div>
         {session.wasOverride && session.kind !== 'deepAnalysis' && <span className="badge">changed by you</span>}
       </div>
       <div className="pick-name">{name}</div>
@@ -191,7 +191,7 @@ function Actions({
     const options = [{ id: RAPID, name: 'Rapid' }, ...types.filter((t) => !t.archived)]
     return (
       <div className="card">
-        <h3>Switch to another session</h3>
+        <h3>Switch to Another Session</h3>
         <p className="small muted">When you mark it done, it counts for your new choice, not for the original pick.</p>
         {options.map((o) => (
           <div className="list-item" key={o.id}>
@@ -313,7 +313,7 @@ function WhyThisPick({ session, types }: { session: Session; types: TrainingType
   }[snap.rule]
   return (
     <details className="card small">
-      <summary>Why this session?</summary>
+      <summary>Why This Session?</summary>
       <p>Picked by: {ruleText}.</p>
       <table className="scores">
         <thead>

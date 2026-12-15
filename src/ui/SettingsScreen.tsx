@@ -65,7 +65,7 @@ export function SettingsScreen() {
     <>
       <h1>Settings</h1>
 
-      <h2>Training types</h2>
+      <h2>Training Types</h2>
       <p className="small muted">
         Hold a type, then drag it to reorder. The order is used as the last tiebreak when two sessions are equally due.
       </p>
@@ -97,7 +97,7 @@ export function SettingsScreen() {
 
       {archived.length > 0 && (
         <>
-          <h2>Archived types</h2>
+          <h2>Archived Types</h2>
           <p className="small muted">Not scheduled. Their history is kept.</p>
           <div className="card">
             {archived.map((t) => (
@@ -127,7 +127,7 @@ export function SettingsScreen() {
         </div>
       </div>
 
-      <h2>Session frame and general notes</h2>
+      <h2>Session Frame and General Notes</h2>
       <div className="card">
         <div className="list-item">
           <div className="grow">
@@ -282,7 +282,7 @@ function FrameForm({ initial, onClose }: { initial: { start: string; end: string
   }
   return (
     <>
-      <h1>Session frame and notes</h1>
+      <h1>Session Frame and Notes</h1>
       <div className="card">
         <div className="field">
           <label htmlFor="start">Start of every session</label>
