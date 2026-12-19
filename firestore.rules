@@ -1,0 +1,14 @@
+rules_version = '2';
+// Chess Training Planner: each signed-in person can read and write only their own
+// records (users/{their uid}/records/...). Nothing else in the database is reachable.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/records/{record} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['key', 'json', 'updatedAt', 'device'])
+        && request.resource.data.key is string
+        && (request.resource.data.json == null || request.resource.data.json is string);
+    }
+  }
+}

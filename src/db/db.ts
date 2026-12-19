@@ -26,6 +26,13 @@ export interface ConfigValues {
 }
 export type ConfigKey = keyof ConfigValues
 
+/** Sync bookkeeping (src/sync): the last synced copy of each record, and who is signed in. Never synced or backed up itself. */
+export interface SyncMetaRow {
+  /** `table/id`, or `@uid` for the account this device last synced with. */
+  key: string
+  json: string
+}
+
 interface ConfigRow {
   key: ConfigKey
   value: unknown
@@ -40,6 +47,7 @@ export class PlannerDb extends Dexie {
   lastDoneOverrides!: EntityTable<LastDoneOverride, 'id'>
   flaggedGames!: EntityTable<FlaggedGame, 'id'>
   config!: EntityTable<ConfigRow, 'key'>
+  syncMeta!: EntityTable<SyncMetaRow, 'key'>
 
   constructor(name = 'chess-training-planner') {
     super(name)
@@ -54,6 +62,8 @@ export class PlannerDb extends Dexie {
       flaggedGames: 'id, status, date',
       config: 'key',
     })
+    // Version 2 (sync): adds the sync bookkeeping table. Existing data is untouched.
+    this.version(2).stores({ syncMeta: 'key' })
   }
 
   async getConfig<K extends ConfigKey>(key: K): Promise<ConfigValues[K] | undefined> {

@@ -5,8 +5,12 @@ const config: CapacitorConfig = {
   appName: 'Chess Training Planner',
   webDir: 'dist',
   plugins: {
-    // Route fetch through Android's native HTTP, which avoids CORS (SPEC.md §3.6).
-    CapacitorHttp: { enabled: true },
+    // chess.com requests use native HTTP explicitly (src/games/chesscom.ts); fetch is
+    // not taken over globally, so Firebase keeps its own connection.
+    CapacitorHttp: { enabled: false },
+    // Google sign-in happens natively; the web Firebase SDK then signs in with that
+    // token (src/sync/auth.ts), so Firestore runs in the web layer on both platforms.
+    FirebaseAuthentication: { skipNativeAuth: true, providers: ['google.com'] },
   },
 }
 

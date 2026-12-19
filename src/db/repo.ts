@@ -84,6 +84,14 @@ export async function repickToday(db: PlannerDb, id: string, now = new Date()): 
   })
 }
 
+/** Resolves two open picks (from two devices): keeps one, deletes the others. */
+export async function keepTodayPick(db: PlannerDb, keepId: string): Promise<void> {
+  await db.transaction('rw', db.sessions, async () => {
+    const others = (await db.sessions.where('status').equals('pending').toArray()).filter((s) => s.id !== keepId)
+    await db.sessions.bulkDelete(others.map((s) => s.id))
+  })
+}
+
 /** "Do something else": replace the frozen pick with any type or Rapid. When done, it counts for the new choice. */
 export async function replaceTodayPick(db: PlannerDb, id: string, target: ScheduleTarget): Promise<void> {
   await db.sessions.update(id, { ...targetFields(target), wasOverride: true })

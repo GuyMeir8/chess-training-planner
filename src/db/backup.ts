@@ -6,7 +6,7 @@ export const BACKUP_APP = 'chess-training-planner'
 /** Bump when the stored shape changes in a way old files need converting for. */
 export const BACKUP_FORMAT = 1
 
-const TABLES = [
+export const DATA_TABLES = [
   'trainingTypes',
   'sessions',
   'weightEntries',
@@ -16,7 +16,7 @@ const TABLES = [
   'flaggedGames',
   'config',
 ] as const
-type TableName = (typeof TABLES)[number]
+export type TableName = (typeof DATA_TABLES)[number]
 
 export interface Backup {
   app: typeof BACKUP_APP
@@ -35,8 +35,8 @@ export interface BackupSummary {
 
 export async function exportBackup(db: PlannerDb, now = new Date()): Promise<Backup> {
   const tables = {} as Record<TableName, unknown[]>
-  await db.transaction('r', TABLES.map((t) => db.table(t)), async () => {
-    for (const t of TABLES) tables[t] = await db.table(t).toArray()
+  await db.transaction('r', DATA_TABLES.map((t) => db.table(t)), async () => {
+    for (const t of DATA_TABLES) tables[t] = await db.table(t).toArray()
   })
   return { app: BACKUP_APP, format: BACKUP_FORMAT, exportedAt: now.toISOString(), tables }
 }
@@ -65,7 +65,7 @@ export function parseBackup(text: string): Backup {
   if (typeof b.format !== 'number' || b.format > BACKUP_FORMAT) {
     throw new BackupError('This backup was made by a newer version of the app. Update the app first.')
   }
-  for (const t of TABLES) {
+  for (const t of DATA_TABLES) {
     const rows = b.tables[t]
     if (!Array.isArray(rows) || !rows.every(hasId(t === 'config' ? 'key' : 'id'))) {
       throw new BackupError(`This backup is damaged (the "${t}" part is missing or broken).`)
@@ -91,8 +91,8 @@ export function summarise(b: Backup): BackupSummary {
 
 /** Replaces all data with the backup's. All or nothing. */
 export async function importBackup(db: PlannerDb, b: Backup): Promise<void> {
-  await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
-    for (const t of TABLES) {
+  await db.transaction('rw', DATA_TABLES.map((t) => db.table(t)), async () => {
+    for (const t of DATA_TABLES) {
       await db.table(t).clear()
       await db.table(t).bulkAdd(b.tables[t])
     }

@@ -11,6 +11,7 @@ import { askConfirm } from '../lib/confirm'
 import { AddTypeScreen } from './AddTypeScreen'
 import { BackupCard } from './BackupCard'
 import { GeneralSettings } from './GeneralSettings'
+import { SyncCard } from './SyncCard'
 import { SortableList } from './SortableList'
 import { BlocksEditor, TextListEditor } from './editors'
 import { WeightControls } from './WeightControls'
@@ -145,6 +146,9 @@ export function SettingsScreen() {
 
       <h2>Weights and Scheduling</h2>
       <GeneralSettings />
+
+      <h2>Sync</h2>
+      <SyncCard />
 
       <h2>Backup</h2>
       <BackupCard />

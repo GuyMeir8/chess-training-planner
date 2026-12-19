@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
 import { setupBackButton } from './lib/backButton'
+import { startSyncService } from './sync/service'
 import { ConfirmHost } from './ui/ConfirmHost'
 import { HistoryScreen } from './ui/HistoryScreen'
 import { PlanScreen } from './ui/PlanScreen'
@@ -33,7 +34,10 @@ export default function App() {
 
   useEffect(() => {
     ensureSeeded(db)
-      .then(() => setReady(true))
+      .then(() => {
+        setReady(true)
+        startSyncService()
+      })
       .catch((e: unknown) => setError(String(e)))
   }, [])
 

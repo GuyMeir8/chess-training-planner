@@ -304,7 +304,7 @@ Keep each phase runnable before moving on. Training types that include games (e.
 ## 11. Not yet (don't build)
 - A **"last X days / sessions" review view**. I'll specify it after using the app for a while. Every completed session is stored with its type and date, so it can be added later.
 - A Lichess game source for §3.6.
-- Cloud sync, accounts, iOS.
+- iOS. (Cloud sync with a Google account was added later at Guy's request: see §12, Sync.)
 
 ## 12. Decisions made during the build
 Clarifications where the spec was silent. None of them changes a rule in §4–§5.
@@ -349,3 +349,10 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
   - **Release build**: not shrunk (R8 off), because a shrunk build that breaks a plugin can't be debugged without USB; the APK is about 4 MB anyway.
   - **Back button**: presses the last visible Back/Cancel (marked `data-back`): a confirm box, an open form or a sub-screen. With none, it goes to Today; on Today it sends the app to the background.
   - **Status bar**: icons follow the phone's light/dark mode, over the app's own background colour.
+- **Sync** (after Phase 8; Guy asked for it, which lifts "cloud sync, accounts" from §11):
+  - A separate Firebase project for this app, Google sign-in, and the computer copy published on Firebase Hosting (`scripts\deploy-web.ps1`). Setup steps: `docs/firebase-setup.md`.
+  - Each device keeps all its data locally, as before, and works offline. Every record is mirrored to Firestore under `users/{uid}/records`; changes are sent within a second and other devices apply them as they arrive. The rules let only the signed-in user reach their own records.
+  - If the same record was changed on both devices before they synced, the device that syncs later wins. Deletions sync too.
+  - First sign-in on a device: if the account is empty, this device's data is uploaded. If this device has nothing of its own yet (only the starting types), it takes the account's data. If both have data, the user chooses which to keep; a copy of the replaced local data is kept on that device.
+  - Today waits up to 5 seconds for the first sync after opening before making a pick. If both devices still picked today's session (offline), Today shows both and asks which to keep; the other is deleted everywhere and isn't counted (Guy's choice over "earliest pick wins").
+  - On Android, chess.com requests now use native HTTP per request instead of Capacitor taking over every fetch, so Firebase keeps its own connection.

@@ -22,3 +22,13 @@ export function resolveToday(sessions: Session[]): TodayView {
   if (frozen) return { kind: 'frozen', session: frozen }
   return { kind: 'needsPick' }
 }
+
+/**
+ * Two or more open picks: each device picked today's session while they couldn't
+ * sync (SPEC.md §12, sync). Returns them oldest first, for the user to choose one;
+ * null when there's at most one.
+ */
+export function pendingConflict(sessions: Session[]): Session[] | null {
+  const pending = sessions.filter((s) => s.status === 'pending').sort(byPickedAt)
+  return pending.length > 1 ? pending : null
+}

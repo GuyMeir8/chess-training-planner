@@ -6,7 +6,9 @@ import { RAPID } from '../core/types'
 import type { Session, TrainingType } from '../core/types'
 import { db } from '../db/db'
 import { cancelDeepAnalysis, deepAnalysisInstead } from '../db/deepAnalysis'
-import { getOrCreateTodaySession, replaceTodayPick } from '../db/repo'
+import { getOrCreateTodaySession, keepTodayPick, replaceTodayPick } from '../db/repo'
+import { pendingConflict } from '../core/today'
+import { waitForFirstSync } from '../sync/service'
 import { DeepAnalysisDone, FlaggedGamesScreen, LogOtbForm } from './DeepAnalysis'
 import { useWaitingGames } from './useWaitingGames'
 import { askConfirm } from '../lib/confirm'
@@ -30,18 +32,26 @@ export function TodayScreen() {
     window.scrollTo(0, 0)
   }, [full])
 
+  // null once loaded: the session was deleted, e.g. replaced on another device (sync).
+  const session = useLiveQuery(async () => (sessionId ? ((await db.sessions.get(sessionId)) ?? null) : undefined), [sessionId])
+  const gone = session === null
+
   useEffect(() => {
     if (finished) return
     let cancelled = false
-    getOrCreateTodaySession(db)
+    // With sync on, let the other device's latest data arrive first, so this one
+    // doesn't make its own pick when there already is one.
+    waitForFirstSync()
+      .then(() => getOrCreateTodaySession(db))
       .then((s) => !cancelled && setSessionId(s.id))
       .catch((e: unknown) => !cancelled && setError(String(e)))
     return () => {
       cancelled = true
     }
-  }, [finished, reload])
+  }, [finished, reload, gone])
 
-  const session = useLiveQuery(() => (sessionId ? db.sessions.get(sessionId) : undefined), [sessionId])
+  // Two open picks: both devices picked while they couldn't sync.
+  const conflict = useLiveQuery(async () => pendingConflict(await db.sessions.toArray()), [])
   const types = useLiveQuery(() => db.trainingTypes.orderBy('order').toArray(), [])
   const frame = useLiveQuery(() => db.getConfig('frame'), [])
 
@@ -61,7 +71,30 @@ export function TodayScreen() {
     )
   }
 
+  if (conflict && types) return <PickConflict sessions={conflict} types={types} onKept={(id) => setSessionId(id)} />
+
   if (!session || !types || !frame) return <p className="muted">Loading…</p>
+
+  // Marked done on another device while this screen was open.
+  if (session.status === 'done' && full === null) {
+    return (
+      <>
+        <h1>Today</h1>
+        <div className="card">
+          <p>Today's session was recorded on your other device.</p>
+          <button
+            className="primary"
+            onClick={() => {
+              setSessionId(null)
+              setReload((n) => n + 1)
+            }}
+          >
+            Show Next Session
+          </button>
+        </div>
+      </>
+    )
+  }
 
   const finish = () => {
     setFull(null)
@@ -337,5 +370,43 @@ function WhyThisPick({ session, types }: { session: Session; types: TrainingType
       </table>
       <p className="muted">Only types with weight at or above the threshold are listed. Score 1 = exactly due.</p>
     </details>
+  )
+}
+
+/** Both devices picked today's session before they could sync: the user keeps one (SPEC.md §12, sync). */
+function PickConflict({ sessions, types, onKept }: { sessions: Session[]; types: TrainingType[]; onKept: (id: string) => void }) {
+  const name = (s: Session) =>
+    s.kind === 'rapid' ? 'Rapid' : s.kind === 'deepAnalysis' ? 'Deep Analysis' : (types.find((t) => t.id === s.trainingTypeId)?.name ?? 'Unknown type')
+  const when = (s: Session) => new Date(s.pickedAt).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })
+  return (
+    <>
+      <h1>Today</h1>
+      <div className="card">
+        <h3>Two Sessions Were Picked</h3>
+        <p className="small muted">
+          Your devices each picked today's session while they couldn't sync. Keep one; the other is dropped on both devices and isn't counted.
+        </p>
+        {sessions.map((s) => (
+          <div className="list-item" key={s.id}>
+            <div className="grow">
+              <div>{name(s)}</div>
+              <div className="small muted">
+                Picked {when(s)}
+                {s.wasOverride ? ' · changed by you' : ''}
+              </div>
+            </div>
+            <button
+              className="primary"
+              onClick={async () => {
+                await keepTodayPick(db, s.id)
+                onKept(s.id)
+              }}
+            >
+              Keep {name(s)}
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
   )
 }

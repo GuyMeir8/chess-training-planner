@@ -28,3 +28,5 @@ apk/
 
 # Release signing key and its password: never commit. Keep a copy somewhere safe.
 signing/
+firebase-debug.log
+.firebase/

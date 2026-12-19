@@ -76,16 +76,32 @@ export function recentFrom(months: RecentGame[][], since: Date): RecentGame[] {
   return [...byId.values()].sort((a, b) => (a.endTime < b.endTime ? 1 : -1))
 }
 
+/**
+ * GET a URL. On Android it goes through the phone's native HTTP (no CORS limits,
+ * and chess.com gets a User-Agent). That's done per request rather than by letting
+ * Capacitor take over every fetch, which would also capture Firebase's connection.
+ */
+async function httpGet(url: string, signal: AbortSignal): Promise<{ status: number; ok: boolean; json: () => Promise<unknown> }> {
+  if (!Capacitor.isNativePlatform()) return fetch(url, { signal })
+  const { CapacitorHttp } = await import('@capacitor/core')
+  const r = await Promise.race([
+    CapacitorHttp.get({ url, headers: { 'User-Agent': USER_AGENT }, connectTimeout: TIMEOUT_MS, readTimeout: TIMEOUT_MS }),
+    new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(new Error('timeout')))),
+  ])
+  const data = typeof r.data === 'string' ? (JSON.parse(r.data || '{}') as unknown) : (r.data as unknown)
+  return { status: r.status, ok: r.status >= 200 && r.status < 300, json: async () => data }
+}
+
 const cache = new Map<string, { at: number; json: { games?: ApiGame[] } }>()
 
 async function fetchMonth(url: string, force: boolean): Promise<{ games?: ApiGame[] }> {
   const hit = cache.get(url)
   if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit.json
-  let res: Response
+  let res: { status: number; ok: boolean; json: () => Promise<unknown> }
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS)
   try {
-    res = await fetch(url, { headers: Capacitor.isNativePlatform() ? { 'User-Agent': USER_AGENT } : {}, signal: abort.signal })
+    res = await httpGet(url, abort.signal)
   } catch {
     if (abort.signal.aborted) throw new GameSourceError('offline', "chess.com didn't answer. Check the username in Settings, try Refresh, or fill in the games by hand.")
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
