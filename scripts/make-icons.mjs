@@ -29,4 +29,16 @@ writeFileSync(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><clipPath id="r"><rect width="1024" height="1024" rx="200"/></clipPath><g clip-path="url(#r)">${part('background')}${part('foreground')}</g></svg>\n`,
 )
 
+// Desktop/installed-website icons (used by public/manifest.webmanifest and index.html).
+// Rounded square with see-through corners, like the phone icon; "maskable" is the full
+// square, which Windows/Android crop to their own shape.
+const rounded = (size) =>
+  wrap(`<clipPath id="r"><rect width="1024" height="1024" rx="200"/></clipPath><g clip-path="url(#r)">${part('background')}${part('foreground')}</g>`, size)
+await png(rounded(192), 'public/icon-192.png')
+await png(rounded(512), 'public/icon-512.png')
+await png(wrap(part('background') + part('foreground'), 512), 'public/icon-maskable-512.png')
+await png(wrap(part('background') + part('foreground'), 180), 'public/apple-touch-icon.png')
+
+if (process.argv.includes('--web-only')) process.exit(0)
+
 execSync('npx capacitor-assets generate --android --iconBackgroundColor "#2f6f4f" --iconBackgroundColorDark "#2f6f4f" --splashBackgroundColor "#f6f5f2" --splashBackgroundColorDark "#17191c"', { stdio: 'inherit' })
