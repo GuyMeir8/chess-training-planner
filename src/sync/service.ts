@@ -18,6 +18,8 @@ export type SyncStatus =
   | { kind: 'synced'; email: string; at: Date }
   | { kind: 'offline'; email: string }
   | { kind: 'error'; email?: string; message: string }
+  /** Signed in, but this account isn't approved to sync with this app's Firebase project. */
+  | { kind: 'notApproved'; email: string; uid: string }
 
 let status: SyncStatus = firebaseConfig ? { kind: 'starting' } : { kind: 'unconfigured' }
 const listeners = new Set<() => void>()
@@ -74,6 +76,11 @@ const serial = <T>(f: () => Promise<T>) => {
 
 const online = () => typeof navigator === 'undefined' || navigator.onLine
 const fail = (e: unknown) => {
+  if ((e as { code?: string }).code === 'permission-denied' && running) {
+    setStatus({ kind: 'notApproved', email: running.email, uid: running.uid })
+    markReady()
+    return
+  }
   setStatus({ kind: 'error', email: running?.email, message: e instanceof Error ? e.message : String(e) })
   markReady()
 }
@@ -96,6 +103,11 @@ function schedulePush(delay = 800) {
 
 async function begin(uid: string, email: string) {
   const fb = await import('./firebase')
+  if (!(await fb.isApproved(uid))) {
+    setStatus({ kind: 'notApproved', email, uid })
+    markReady()
+    return
+  }
   const r: Running = { uid, email, remote: fb.firestoreRemote(uid), joined: false, cloud: new Map(), stop: () => {} }
   running = r
   setStatus({ kind: 'syncing', email })
@@ -216,6 +228,16 @@ export async function chooseThisDevice(): Promise<void> {
     r.joined = true
     setStatus({ kind: 'synced', email: r.email, at: new Date() })
   })
+}
+
+/** After approving the account in the Firebase console: try again without signing out. */
+export async function checkAgain(): Promise<void> {
+  const fb = await import('./firebase')
+  const user = fb.currentUser()
+  if (!user) return
+  end()
+  setStatus({ kind: 'starting' })
+  await begin(user.uid, user.email ?? 'your Google account').catch(fail)
 }
 
 export function syncNow(): void {

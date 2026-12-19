@@ -1,7 +1,7 @@
 // Sync (SPEC.md §12): sign in with Google to keep the phone and computer in step.
 import { useState } from 'react'
 import { askConfirm } from '../lib/confirm'
-import { chooseCloud, chooseThisDevice, signIn, signOut, syncNow, useSyncStatus } from '../sync/service'
+import { checkAgain, chooseCloud, chooseThisDevice, signIn, signOut, syncNow, useSyncStatus } from '../sync/service'
 
 const time = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -59,6 +59,38 @@ export function SyncCard() {
   }
 
   const email = status.email ?? ''
+
+  if (status.kind === 'notApproved') {
+    return (
+      <div className="card">
+        <p style={{ marginTop: 0 }}>
+          Signed in as <strong>{email}</strong>, but this account isn't approved to sync with this copy of the app.
+        </p>
+        <p className="small muted">
+          If you set up this app's Firebase project: in the Firebase console open <strong>Firestore Database</strong>, add a collection named{' '}
+          <code>allowedUsers</code>, and add a document whose ID is this account's ID:
+        </p>
+        <div className="row" style={{ gap: 8, marginBottom: 8 }}>
+          <code className="grow" style={{ wordBreak: 'break-all' }}>
+            {status.uid}
+          </code>
+          <button onClick={() => void navigator.clipboard?.writeText(status.uid)}>Copy</button>
+        </div>
+        <p className="small muted">
+          If someone gave you this app: sync uses their Firebase project, so it can't sync for you. Your data is safe on this device. To sync, build your own copy with your own free Firebase project (docs/firebase-setup.md in the code).
+        </p>
+        <div className="actions">
+          <button className="primary" disabled={busy} onClick={() => run(checkAgain)}>
+            Check Again
+          </button>
+          <button disabled={busy} onClick={() => run(signOut)}>
+            Sign Out
+          </button>
+        </div>
+        {error && <p className="error">{error}</p>}
+      </div>
+    )
+  }
 
   if (status.kind === 'choose') {
     const useCloud = async () => {

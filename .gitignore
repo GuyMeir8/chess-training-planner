@@ -30,3 +30,9 @@ apk/
 signing/
 firebase-debug.log
 .firebase/
+
+# Your own Firebase project: never part of the shared code (docs/firebase-setup.md).
+.env.local
+.firebaserc
+android/app/google-services.json
+share/

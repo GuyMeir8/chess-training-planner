@@ -14,7 +14,7 @@ import {
   signOut as fbSignOut,
 } from 'firebase/auth'
 import type { Auth, User } from 'firebase/auth'
-import { collection, doc, getFirestore, onSnapshot, serverTimestamp, writeBatch } from 'firebase/firestore'
+import { collection, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, writeBatch } from 'firebase/firestore'
 import type { Firestore } from 'firebase/firestore'
 import type { Remote, RemoteRecord } from './engine'
 import { firebaseConfig } from './firebaseConfig'
@@ -32,6 +32,10 @@ function init(): { auth: Auth; store: Firestore } {
     store = getFirestore(app)
   }
   return { auth: auth!, store: store! }
+}
+
+export function currentUser(): User | null {
+  return init().auth.currentUser
 }
 
 export function watchUser(onUser: (user: User | null) => void): () => void {
@@ -57,6 +61,21 @@ export async function signOut(): Promise<void> {
   if (Capacitor.isNativePlatform()) {
     const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication')
     await FirebaseAuthentication.signOut()
+  }
+}
+
+/**
+ * True if the project owner approved this account (a document allowedUsers/{uid},
+ * added in the Firebase console; see firestore.rules). Copies of the app used by
+ * someone else sign in but aren't approved, so they never sync to this project.
+ */
+export async function isApproved(uid: string): Promise<boolean> {
+  const { store } = init()
+  try {
+    return (await getDoc(doc(store, 'allowedUsers', uid))).exists()
+  } catch (e) {
+    if ((e as { code?: string }).code === 'permission-denied') return false
+    throw e
   }
 }
 
