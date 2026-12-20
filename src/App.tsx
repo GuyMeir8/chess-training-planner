@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { db } from './db/db'
 import { ensureSeeded } from './db/seed'
 import { setupBackButton } from './lib/backButton'
@@ -19,15 +19,14 @@ export default function App() {
 
   // The phone's back button: off another tab, it goes to Today (see lib/backButton).
   const tabRef = useRef(tab)
-  useEffect(() => {
+  useLayoutEffect(() => {
     tabRef.current = tab
   }, [tab])
   useEffect(
     () =>
-      setupBackButton(() => {
-        if (tabRef.current === 'today') return false
-        setTab('today')
-        return true
+      setupBackButton({
+        isOnToday: () => tabRef.current === 'today',
+        goToday: () => setTab('today'),
       }),
     [],
   )

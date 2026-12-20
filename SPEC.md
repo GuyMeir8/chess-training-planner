@@ -11,7 +11,7 @@ I train chess for one hour every morning. This app tells me **what today's hour 
 ## 2. Owner and environment
 - Owner: Guy. He's an engineer, not a software developer. Explain steps plainly, give exact commands, and push back on technically unwise ideas.
 - Machine: Windows 64-bit. Use PowerShell. Keep the project path ASCII-only and outside OneDrive (e.g. `C:\dev\ChessTrainingPlanner`).
-- Phone: Samsung Android. Test in the browser over Wi-Fi, and install the APK by transferring the file (no USB debugging).
+- Phone: Samsung Android. Test in the browser over Wi-Fi. The app is the installed website (see §12); the APK route (transferring the file, no USB debugging) is kept as a fallback.
 - Stack (same as my repertoire app): TypeScript + React + Vite, Dexie (IndexedDB) for local storage, Capacitor for Android. No accounts, no server, no cloud.
 
 ## 3. Core concepts
@@ -360,3 +360,9 @@ Clarifications where the spec was silent. None of them changes a rule in §4–�
   - Guy's Firebase settings aren't in the code: they live in `.env.local`, `.firebaserc` and `android/app/google-services.json`, all kept out of Git. A copy without them shows sync as "Not set up".
   - The Firestore rules accept only accounts listed in `allowedUsers/{uid}`, which only the project owner can add, in the Firebase console. Anyone else who signs in (with Guy's APK or web address) is refused; the app shows "not approved" with the account ID and how to approve it.
   - `scripts\share-copy.ps1` zips only committed files, without the signing key, Firebase settings or Git history, and refuses if anything private slipped in. README.md explains how to set up one's own copy, key and Firebase project.
+- **The installed website replaces the APK** (Guy's choice, after sync; version 1.2.0): one copy at https://chess-training-planner.web.app, installed as an app from Chrome on the phone and Edge on the computer, so every deploy reaches both devices the next time they open, with nothing to install. Code is still on GitHub (public, read-only to others: github.com/GuyMeir8/chess-training-planner).
+  - **App icon and name** come from `public/manifest.webmanifest` and the PNG icons that `node scripts/make-icons.mjs --web-only` makes from `assets/icon.svg`.
+  - **Offline start**: `public/sw.js` (a service worker, registered only in the built website) keeps a copy of the app's files. It always asks the server for the page first, so updates arrive on the next open; offline, or after 4 s, it uses the copy. Data is unaffected: it stays in the app's own database and syncs as before.
+  - **Back button** in the website: while something can be closed or another tab is open, one extra browser-history entry catches Back and does the same step as in the Android app (close the box, else go to Today). On Today with nothing open, Back leaves the app.
+  - **Keeping data**: the website asks the browser to keep its storage permanently, and sync holds a full copy in the cloud anyway.
+  - The Android project and `scripts\build-release.ps1` stay in the code and still work, in case an APK is wanted again.
